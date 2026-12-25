@@ -23,6 +23,7 @@ import com.bugbd.pdfocr.model.officeOptions
 import com.bugbd.pdfocr.model.pdfOptions
 import com.bugbd.pdfocr.model.plainOptions
 import com.bugbd.pdfocr.model.textOptions
+import com.bugbd.pdfocr.pdf.PdfAction
 import com.bugbd.pdfocr.pdf.PdfViewerActivity
 import com.bumptech.glide.Glide
 import io.getstream.photoview.dialog.PhotoViewDialog
@@ -92,7 +93,7 @@ class DocumentActions(private val fragment: Fragment) {
                             when {
                                 project != null -> (fragment.requireActivity() as MainActivity).actions.edit(project)
                                 isTextFile(it) -> editTextFile(it)
-                                else -> openPdfInEditor(requireContext(), it.fileUrl.toUri())
+                                else -> (fragment.requireActivity() as MainActivity).pdfTools.run(PdfAction.EDIT, it.fileName, it.fileUrl)
                             }
                         }
 

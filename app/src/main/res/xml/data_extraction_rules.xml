@@ -3,5 +3,6 @@
     <cloud-backup>
         <exclude domain="file" path="documents/" />
         <exclude domain="file" path="pages/" />
+        <exclude domain="file" path="signatures/" />
     </cloud-backup>
 </data-extraction-rules>

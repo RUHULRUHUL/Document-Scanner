@@ -65,6 +65,7 @@ class PdfViewerActivity : BaseActivity() {
         binding.back.setOnClickListener { finish() }
         binding.search.setOnClickListener { showSearch(!binding.searchBar.isVisible) }
         binding.more.setOnClickListener { showTools() }
+        binding.edit.setOnClickListener { tools.run(PdfAction.EDIT, name, url) }
         binding.share.setOnClickListener { Utils.shareFile(this, name, url) }
         binding.previous.setOnClickListener { move(-1) }
         binding.next.setOnClickListener { move(1) }

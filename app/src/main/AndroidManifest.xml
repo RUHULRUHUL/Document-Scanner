@@ -76,6 +76,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".pdfedit.PdfEditActivity"
+            android:exported="false" />
+        <activity
             android:name=".pdf.PageOrganizerActivity"
             android:exported="false" />
         <activity

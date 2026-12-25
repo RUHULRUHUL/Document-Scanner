@@ -9,6 +9,8 @@ import android.graphics.RectF
 import android.net.Uri
 import com.bugbd.pdfocr.convert.Box
 import com.bugbd.pdfocr.ocr.openPageSource
+import com.bugbd.pdfocr.pdfedit.Area
+import com.bugbd.pdfocr.pdfedit.PageSize
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.cos.COSStream
@@ -51,9 +53,9 @@ data class Hit(val page: Int, val rect: RectF)
 object PdfEngine {
     fun init(context: Context) = PDFBoxResourceLoader.init(context.applicationContext)
 
-    private fun memory() = MemoryUsageSetting.setupMixed(32L shl 20)
+    internal fun memory() = MemoryUsageSetting.setupMixed(32L shl 20)
 
-    private fun open(file: File, password: String = ""): PDDocument = PDDocument.load(file, password, memory())
+    internal fun open(file: File, password: String = ""): PDDocument = PDDocument.load(file, password, memory())
 
     fun isProtected(file: File): Boolean = try {
         open(file).use { it.isEncrypted }
@@ -186,23 +188,10 @@ object PdfEngine {
         val mark = watermark?.takeIf { it.isNotBlank() }?.let { LosslessFactory.createFromImage(document, textBitmap(it)) }
         val count = document.numberOfPages
         document.pages.forEachIndexed { index, page ->
-            val box = page.cropBox
-            val rotation = Math.floorMod(page.rotation, 360)
-            val sideways = rotation % 180 != 0
-            val width = if (sideways) box.height else box.width
-            val height = if (sideways) box.width else box.height
+            val (width, height) = shownSize(page)
             PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true, true).use { content ->
                 // From here on, (0, 0) is the bottom left of the page as it is shown.
-                val x = box.lowerLeftX
-                val y = box.lowerLeftY
-                content.transform(
-                    when (rotation) {
-                        90 -> Matrix(0f, 1f, -1f, 0f, x + box.width, y)
-                        180 -> Matrix(-1f, 0f, 0f, -1f, x + box.width, y + box.height)
-                        270 -> Matrix(0f, -1f, 1f, 0f, x, y + box.height)
-                        else -> Matrix(1f, 0f, 0f, 1f, x, y)
-                    }
-                )
+                content.transform(asShown(page))
                 if (mark != null) {
                     content.saveGraphicsState()
                     content.transform(Matrix.getTranslateInstance(width / 2, height / 2))
@@ -227,6 +216,57 @@ object PdfEngine {
         }
         document.save(out)
     }
+
+    fun shownSize(page: PDPage): PageSize {
+        val box = page.cropBox
+        return if (page.rotation % 180 != 0) PageSize(box.height, box.width) else PageSize(box.width, box.height)
+    }
+
+    /** Makes (0, 0) the bottom left of the page as it is shown, whichever way it is turned. */
+    internal fun asShown(page: PDPage): Matrix {
+        val box = page.cropBox
+        val x = box.lowerLeftX
+        val y = box.lowerLeftY
+        return when (Math.floorMod(page.rotation, 360)) {
+            90 -> Matrix(0f, 1f, -1f, 0f, x + box.width, y)
+            180 -> Matrix(-1f, 0f, 0f, -1f, x + box.width, y + box.height)
+            270 -> Matrix(0f, -1f, 1f, 0f, x, y + box.height)
+            else -> Matrix(1f, 0f, 0f, 1f, x, y)
+        }
+    }
+
+    /** A point measured from the bottom left of the unturned page, as x, y from the top left of the shown one. */
+    private fun shown(page: PDPage, x: Float, y: Float): Pair<Float, Float> {
+        val box = page.cropBox
+        return when (Math.floorMod(page.rotation, 360)) {
+            90 -> y to x
+            180 -> box.width - x to y
+            270 -> box.height - y to box.width - x
+            else -> x to box.height - y
+        }
+    }
+
+    internal fun shownArea(page: PDPage, area: PDRectangle): Area {
+        val box = page.cropBox
+        val (x1, y1) = shown(page, area.lowerLeftX - box.lowerLeftX, area.lowerLeftY - box.lowerLeftY)
+        val (x2, y2) = shown(page, area.upperRightX - box.lowerLeftX, area.upperRightY - box.lowerLeftY)
+        return Area.between(x1, y1, x2, y2)
+    }
+
+    /** Where a letter is seen, also on turned pages and for slanted text. */
+    private fun letterArea(page: PDPage, letter: TextPosition): Area {
+        val matrix = letter.textMatrix
+        val upX = matrix.getValue(1, 0)
+        val upY = matrix.getValue(1, 1)
+        val corners = listOf(matrix.translateX to matrix.translateY, letter.endX to letter.endY).flatMap { (x, y) ->
+            listOf(-0.22f, 0.8f).map { shown(page, x + upX * it, y + upY * it) }
+        }
+        return Area(
+            corners.minOf { it.first }, corners.minOf { it.second }, corners.maxOf { it.first }, corners.maxOf { it.second }
+        )
+    }
+
+    fun pageSizes(file: File): List<PageSize> = open(file).use { document -> document.pages.map { shownSize(it) } }
 
     private fun textBitmap(text: String): Bitmap {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -262,37 +302,62 @@ object PdfEngine {
     }
 
     /** The words the PDF itself holds on one page, with their places. Empty for a scanned picture. */
-    fun words(file: File, index: Int): List<Box> {
+    fun words(file: File, index: Int): List<Box> = open(file).use { document ->
+        readWords(document, index) { letters ->
+            Area(
+                letters.minOf { it.xDirAdj }, letters.minOf { it.yDirAdj - it.heightDir },
+                letters.maxOf { it.xDirAdj + it.widthDirAdj }, letters.maxOf { it.yDirAdj }
+            )
+        }
+    }
+
+    /** Like [words], but each word is where it is seen on the page. */
+    fun shownWords(file: File, index: Int): List<Box> = open(file).use { shownWords(it, index) }
+
+    fun shownWords(document: PDDocument, index: Int): List<Box> {
+        val page = document.getPage(index)
+        return readWords(document, index, splitAtSpaces = true) { letters -> letters.map { letterArea(page, it) }.reduce { a, b -> a.joined(b) } }
+    }
+
+    private fun readWords(
+        document: PDDocument, index: Int, splitAtSpaces: Boolean = false, place: (List<TextPosition>) -> Area
+    ): List<Box> {
         val words = mutableListOf<Box>()
         val letters = mutableListOf<TextPosition>()
         val word = StringBuilder()
         fun flush() {
             if (word.isNotBlank() && letters.isNotEmpty()) {
-                words += Box(
-                    word.toString().trim(),
-                    letters.minOf { it.xDirAdj }, letters.minOf { it.yDirAdj - it.heightDir },
-                    letters.maxOf { it.xDirAdj + it.widthDirAdj }, letters.maxOf { it.yDirAdj }
-                )
+                val area = place(letters)
+                words += Box(word.toString().trim(), area.left, area.top, area.right, area.bottom)
             }
             word.clear()
             letters.clear()
         }
-        open(file).use { document ->
-            object : PDFTextStripper() {
-                override fun writeString(text: String, textPositions: MutableList<TextPosition>) {
+        object : PDFTextStripper() {
+            override fun writeString(text: String, textPositions: MutableList<TextPosition>) {
+                if (!splitAtSpaces) {
                     word.append(text)
                     letters.addAll(textPositions)
+                    return
                 }
+                // PdfBox only breaks at gaps; a typed space stays inside its "word".
+                for (letter in textPositions) {
+                    if (letter.unicode.isBlank()) flush()
+                    else {
+                        word.append(letter.unicode)
+                        letters.add(letter)
+                    }
+                }
+            }
 
-                override fun writeWordSeparator() = flush()
-                override fun writeLineSeparator() = flush()
-            }.apply {
-                sortByPosition = true
-                startPage = index + 1
-                endPage = index + 1
-            }.getText(document)
-            flush()
-        }
+            override fun writeWordSeparator() = flush()
+            override fun writeLineSeparator() = flush()
+        }.apply {
+            sortByPosition = true
+            startPage = index + 1
+            endPage = index + 1
+        }.getText(document)
+        flush()
         return words
     }
 
@@ -303,10 +368,7 @@ object PdfEngine {
             for (index in 0 until document.numberOfPages) {
                 if (cancelled()) break
                 val page = document.getPage(index)
-                val box = page.cropBox
-                val sideways = page.rotation % 180 != 0
-                val width = if (sideways) box.height else box.width
-                val height = if (sideways) box.width else box.height
+                val (width, height) = shownSize(page)
 
                 val line = StringBuilder()
                 val positions = mutableListOf<TextPosition?>()
@@ -314,13 +376,8 @@ object PdfEngine {
                     for (range in PdfMath.matches(line.toString(), query)) {
                         val letters = range.mapNotNull { positions.getOrNull(it) }
                         if (letters.isEmpty()) continue
-                        val rect = RectF(
-                            letters.minOf { it.xDirAdj },
-                            letters.minOf { it.yDirAdj - it.heightDir * 1.3f },
-                            letters.maxOf { it.xDirAdj + it.widthDirAdj },
-                            letters.maxOf { it.yDirAdj + it.heightDir * 0.3f }
-                        )
-                        hits += Hit(index, RectF(rect.left / width, rect.top / height, rect.right / width, rect.bottom / height))
+                        val area = letters.map { letterArea(page, it) }.reduce { a, b -> a.joined(b) }
+                        hits += Hit(index, RectF(area.left / width, area.top / height, area.right / width, area.bottom / height))
                     }
                     line.clear()
                     positions.clear()

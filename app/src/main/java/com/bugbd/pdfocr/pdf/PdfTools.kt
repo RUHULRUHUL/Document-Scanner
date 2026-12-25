@@ -17,6 +17,8 @@ import com.bugbd.pdfocr.convert.Converter
 import com.bugbd.pdfocr.convert.OfficePdf
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.helper.mimeTypeFor
+import com.bugbd.pdfocr.pdfedit.EditTool
+import com.bugbd.pdfocr.pdfedit.PdfEditActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
@@ -33,6 +35,10 @@ import kotlin.coroutines.resume
 data class OpenPdf(val name: String, val file: File, val wasProtected: Boolean, val original: File)
 
 enum class PdfAction(val label: Int, val icon: Int, val group: Int = R.string.pdf_tools) {
+    EDIT(R.string.pdf_edit, R.drawable.ic_edit, R.string.group_edit),
+    SIGN(R.string.pdf_sign, R.drawable.ic_signature, R.string.group_edit),
+    REDACT(R.string.pdf_redact, R.drawable.ic_redact, R.string.group_edit),
+    FORM(R.string.pdf_form, R.drawable.ic_form, R.string.group_edit),
     MERGE(R.string.pdf_merge, R.drawable.ic_merge),
     PAGES(R.string.pdf_pages, R.drawable.ic_pages),
     COMPRESS(R.string.pdf_compress, R.drawable.ic_compress),
@@ -53,6 +59,15 @@ enum class PdfAction(val label: Int, val icon: Int, val group: Int = R.string.pd
 
     /** Pictures can be turned into these directly, without making a PDF first. */
     val takesPictures get() = this == TO_WORD || this == TO_EXCEL
+
+    /** What the PDF editor starts with, for the tools that are part of it. */
+    val editTool get() = when (this) {
+        EDIT -> EditTool.MOVE
+        SIGN -> EditTool.SIGN
+        REDACT -> EditTool.REDACT
+        FORM -> EditTool.FORM
+        else -> null
+    }
 }
 
 /**
@@ -128,6 +143,10 @@ class PdfTools(private val activity: AppCompatActivity) {
 
     /** Runs a tool on a known document. */
     fun run(action: PdfAction, name: String, url: String) {
+        action.editTool?.let {
+            activity.startActivity(PdfEditActivity.intent(activity, name, url, it))
+            return
+        }
         PdfEngine.init(context)
         activity.lifecycleScope.launch {
             val pdf = open(name, url) ?: return@launch
@@ -154,7 +173,8 @@ class PdfTools(private val activity: AppCompatActivity) {
                 PdfAction.LONG_IMAGE -> limits(action.label, R.string.to_long_image_message) {
                     convert(pdf.name, "jpg") { Converter.toLongImage(pdf.file, it) }
                 }
-                PdfAction.IMAGES, PdfAction.OFFICE_TO_PDF -> Unit
+                PdfAction.IMAGES, PdfAction.OFFICE_TO_PDF,
+                PdfAction.EDIT, PdfAction.SIGN, PdfAction.REDACT, PdfAction.FORM -> Unit
             }
         }
     }
@@ -443,7 +463,7 @@ class PdfTools(private val activity: AppCompatActivity) {
         }
     }
 
-    private fun field(hint: Int, value: String, secret: Boolean): Pair<TextInputLayout, TextInputEditText> {
+    fun field(hint: Int, value: String, secret: Boolean): Pair<TextInputLayout, TextInputEditText> {
         val layout = TextInputLayout(activity).apply {
             setHint(hint)
             if (secret) endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
@@ -457,7 +477,7 @@ class PdfTools(private val activity: AppCompatActivity) {
         return layout to input
     }
 
-    private fun padded(vararg views: android.view.View): ScrollView {
+    fun padded(vararg views: android.view.View): ScrollView {
         val space = activity.resources.getDimensionPixelSize(R.dimen.spacing_l)
         val column = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL

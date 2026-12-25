@@ -38,6 +38,14 @@
             android:src="@drawable/ic_search"
             app:tint="@color/textColor" />
         <ImageButton
+            android:id="@+id/edit"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pdf_edit"
+            android:src="@drawable/ic_edit"
+            app:tint="@color/textColor" />
+        <ImageButton
             android:id="@+id/share"
             android:layout_width="@dimen/touch_target"
             android:layout_height="@dimen/touch_target"

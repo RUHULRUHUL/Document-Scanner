@@ -111,4 +111,12 @@
         <item name="iconTint">@color/tool_content</item>
         <item name="cornerRadius">12dp</item>
     </style>
+
+    <!-- A tool that stays chosen until another one is -->
+    <style name="Widget.App.ToolButton.Toggle">
+        <item name="android:checkable">true</item>
+        <item name="android:textColor">@color/tool_toggle_content</item>
+        <item name="iconTint">@color/tool_toggle_content</item>
+        <item name="backgroundTint">@color/tool_toggle_background</item>
+    </style>
 </resources>

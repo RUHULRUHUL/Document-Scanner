@@ -1,7 +1,6 @@
 package com.bugbd.pdfocr.helper
 
 import android.app.Dialog
-import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -255,18 +254,6 @@ fun hideProgressDialog(progressDialog: Dialog) {
     }
 }
 
-
-fun openPdfInEditor(context: Context, pdfUri: Uri) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(pdfUri, "application/pdf")
-        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-    }
-    try {
-        context.startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, R.string.no_pdf_editor, Toast.LENGTH_SHORT).show()
-    }
-}
 
 fun printPdf(context: Context, pdfUri: Uri, jobName: String = "PDF Document") {
     try {

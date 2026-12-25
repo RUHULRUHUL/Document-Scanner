@@ -2,4 +2,5 @@
 <full-backup-content>
     <exclude domain="file" path="documents/" />
     <exclude domain="file" path="pages/" />
+    <exclude domain="file" path="signatures/" />
 </full-backup-content>
