@@ -26,6 +26,16 @@ class LibraryStore(private val context: Context, private val database: ScannerDB
     suspend fun tag(documents: List<ScanFile>, tags: String) =
         change(documents) { it.copy(tags = LibraryRules.tags(tags).joinToString(", ")) }
 
+    /** Numbered in the order given. Returns how many could be renamed. */
+    suspend fun rename(documents: List<ScanFile>, name: String): Int = withContext(Dispatchers.IO) {
+        documents.zip(LibraryRules.numbered(name, documents.size)).count { (document, new) ->
+            val current = dao.scanFile(document.id) ?: return@count false
+            val renamed = DocumentStore.rename(context, current, new) ?: return@count false
+            dao.updateScanFile(renamed)
+            true
+        }
+    }
+
     suspend fun move(documents: List<ScanFile>, folderId: Int) = change(documents) { it.copy(folderId = folderId) }
 
     suspend fun trash(documents: List<ScanFile>, now: Long = System.currentTimeMillis()) =

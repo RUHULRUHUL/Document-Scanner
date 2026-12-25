@@ -678,28 +678,6 @@ class Utils {
             return File(path)
         }
 
-        fun shareFile(context: Context, shareTitle: String, filePath: String) {
-            val uri = if (filePath.startsWith("content://")) {
-                filePath.toUri()
-            } else {
-                val file = getSafeFile(filePath)
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.provider",
-                    file
-                )
-            }
-            val shareIntent = Intent().apply {
-                action = Intent.ACTION_SEND
-                putExtra(Intent.EXTRA_STREAM, uri)
-                type = com.bugbd.pdfocr.helper.mimeTypeFor(shareTitle)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            context.startActivity(Intent.createChooser(shareIntent, shareTitle))
-        }
-
-
-
         fun customAlert(
             context: Context,
             title: String,
@@ -1128,33 +1106,6 @@ class Utils {
                 }
             }
             return imageUri
-        }
-
-        fun shareImage(context: Context, imagePath: String) {
-            val uri = if (imagePath.startsWith("content://")) {
-                Uri.parse(imagePath)
-            } else {
-                val file = getSafeFile(imagePath)
-                if (!file.exists()) {
-                    Toast.makeText(context, R.string.file_not_found, Toast.LENGTH_SHORT).show()
-                    return
-                }
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.provider",
-                    file
-                )
-            }
-
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "image/*"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-
-            context.startActivity(
-                Intent.createChooser(intent, context.getString(R.string.share))
-            )
         }
 
         fun saveImageToGallery(context: Context, sourceFile: File) {

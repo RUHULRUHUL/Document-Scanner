@@ -263,14 +263,20 @@ class PdfTools(private val activity: AppCompatActivity) {
             .show()
     }
 
-    private fun protect(pdf: OpenPdf) {
+    private fun protect(pdf: OpenPdf) =
+        askNewPassword(R.string.pdf_protect, R.string.pdf_protect_message, R.string.save) { value ->
+            make(pdf, "protected") { PdfEngine.protect(pdf.file, value, it) }
+        }
+
+    /** Asks for a password twice, so a typing mistake does not lock anyone out. */
+    fun askNewPassword(title: Int, message: Int, button: Int, onChosen: (String) -> Unit) {
         val (first, password) = field(R.string.password, "", true)
         val (second, again) = field(R.string.pdf_password_again, "", true)
         val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.pdf_protect)
-            .setMessage(R.string.pdf_protect_message)
+            .setTitle(title)
+            .setMessage(message)
             .setView(padded(first, second))
-            .setPositiveButton(R.string.save, null)
+            .setPositiveButton(button, null)
             .setNegativeButton(R.string.cancel, null)
             .show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -279,7 +285,7 @@ class PdfTools(private val activity: AppCompatActivity) {
             second.error = activity.getString(R.string.pdf_password_differs).takeIf { value != again.text.toString() }
             if (first.error == null && second.error == null) {
                 dialog.dismiss()
-                make(pdf, "protected") { PdfEngine.protect(pdf.file, value, it) }
+                onChosen(value)
             }
         }
     }
@@ -474,6 +480,8 @@ class PdfTools(private val activity: AppCompatActivity) {
             setText(value)
         }
         layout.addView(input)
+        // Android shows password boxes, and so their labels, in typewriter letters.
+        layout.typeface = android.graphics.Typeface.DEFAULT
         return layout to input
     }
 

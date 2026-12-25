@@ -78,13 +78,17 @@ dependencies {
     implementation("com.airbnb.android:lottie:5.2.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation("androidx.activity:activity-ktx:1.3.1")
-    implementation("androidx.fragment:fragment-ktx:1.8.2")
+    // 1.8.2 crashed when a back swipe was let go and a tab was tapped next.
+    implementation("androidx.fragment:fragment-ktx:1.8.9")
     implementation ("androidx.navigation:navigation-fragment-ktx:2.8.9")
     implementation ("androidx.navigation:navigation-ui-ktx:2.8.9")
     implementation("io.coil-kt:coil:2.5.0")
 
     // Merging, passwords, stamping and searching inside PDFs. Pure Java, so no native libraries.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
+    // Draws QR codes and barcodes. Pure Java.
+    implementation("com.google.zxing:core:3.5.3")
 
     // Fingerprint, face or screen lock for locked documents
     implementation("androidx.biometric:biometric:1.1.0")

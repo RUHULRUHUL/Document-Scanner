@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,11 +12,11 @@ import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.ui.NavigationUI
 import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.FragmentToolsBinding
 import com.bugbd.pdfocr.pdf.PdfAction
+import com.bugbd.pdfocr.share.CreateCodeActivity
 import com.bugbd.pdfocr.smart.SmartMode
 
 /** Every tool that works today, grouped and searchable. Unfinished ones are not listed. */
@@ -33,15 +34,15 @@ class ToolsFragment : Fragment() {
         val basics = listOf(
             Tool(R.string.group_scan, R.drawable.outline_document_scanner_24, R.string.tool_scan_pdf, actions::scanPdf),
             Tool(R.string.group_scan, R.drawable.baseline_camera_24, R.string.tool_capture_image, actions::captureImage),
-            Tool(R.string.group_scan, R.drawable.baseline_qr_code_2_24, R.string.tool_qr_scan, actions::scanQr),
             Tool(R.string.group_convert, R.drawable.ic_ocr, R.string.tool_text_from_file, actions::readText),
             Tool(R.string.group_organize, R.drawable.ic_import, R.string.tool_import) { actions.importFiles() },
             Tool(R.string.group_organize, R.drawable.ic_documents, R.string.documents) { main.openDocuments(null) },
-            Tool(R.string.group_organize, R.drawable.baseline_history_24, R.string.scans_data) {
-                NavigationUI.onNavDestinationSelected(
-                    main.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)
-                        .menu.findItem(R.id.toolsFragment), findNavController()
-                )
+            Tool(R.string.group_organize, R.drawable.ic_printer_svg, R.string.option_print) { main.share.choosePrint() },
+            Tool(R.string.group_codes, R.drawable.baseline_qr_code_scanner_24, R.string.tool_scan_code, actions::scanQr),
+            Tool(R.string.group_codes, R.drawable.baseline_qr_code_2_24, R.string.tool_create_code) {
+                startActivity(Intent(requireContext(), CreateCodeActivity::class.java))
+            },
+            Tool(R.string.group_codes, R.drawable.baseline_history_24, R.string.scans_data) {
                 findNavController().navigate(R.id.scansDataFragment)
             },
         )

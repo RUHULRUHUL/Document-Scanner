@@ -1,17 +1,17 @@
 package com.bugbd.pdfocr.ui
 
-import android.content.Intent
-import android.net.Uri
 import android.text.InputType
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
-import androidx.core.content.FileProvider
-import androidx.core.net.toUri
+import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.bugbd.pdfocr.R
+import com.bugbd.pdfocr.databinding.CodeFieldBinding
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.library.LibraryRules
 import com.bugbd.pdfocr.library.LibraryStore
@@ -159,19 +159,40 @@ class LibraryActions(private val fragment: Fragment) {
             .show()
     }
 
-    fun share(documents: List<ScanFile>) {
-        val uris = ArrayList<Uri>()
-        documents.forEach { document ->
-            runCatching {
-                uris += if (document.fileUrl.startsWith("content://")) document.fileUrl.toUri()
-                else FileProvider.getUriForFile(context, "${context.packageName}.provider", Utils.getSafeFile(document.fileUrl))
-            }
+    /** One name for all of them with a number after it, shown before anything changes. */
+    fun rename(documents: List<ScanFile>) {
+        val views = CodeFieldBinding.inflate(LayoutInflater.from(context))
+        views.root.setHint(R.string.new_name)
+        views.input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        val space = context.resources.getDimensionPixelSize(R.dimen.spacing_xl)
+        val holder = FrameLayout(context).apply {
+            setPadding(space, space / 2, space, 0)
+            addView(views.root)
         }
-        if (uris.isEmpty()) return toast(context.getString(R.string.file_unreadable))
-        val send = Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*")
-            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        fragment.startActivity(Intent.createChooser(send, context.getString(R.string.share)))
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(context.getString(R.string.rename_many, documents.size))
+            .setView(holder)
+            .setPositiveButton(R.string.option_rename) { _, _ ->
+                launch {
+                    val renamed = store.rename(documents, views.input.text.toString())
+                    toast(
+                        if (renamed == documents.size) context.getString(R.string.renamed_count, renamed)
+                        else context.getString(R.string.renamed_some, renamed, documents.size)
+                    )
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        fun preview() {
+            val name = views.input.text.toString()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = name.isNotBlank()
+            val names = LibraryRules.numbered(name, documents.size)
+            fun full(at: Int) = "${names[at]}.${documents[at].fileName.substringAfterLast('.')}"
+            views.root.helperText = if (name.isBlank()) context.getString(R.string.rename_many_hint)
+            else "${full(0)}  …  ${full(names.lastIndex)}"
+        }
+        views.input.doAfterTextChanged { preview() }
+        preview()
     }
 
     fun newFolder(parentId: Int) = ask(R.string.new_folder, "", R.string.folder_name) { name ->

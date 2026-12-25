@@ -56,6 +56,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:textAlignment="viewStart"
                 android:maxLines="1"
                 android:textColor="@color/textColor"
                 android:textSize="14sp"
@@ -71,6 +72,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
+                android:textAlignment="viewStart"
                 android:maxLines="1"
                 android:textColor="@color/hintColor"
                 android:textSize="12sp"
@@ -85,14 +87,23 @@
             android:id="@+id/dateTimeTxt"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAlignment="textEnd"
-            android:textColor="@color/hintColor"
-            android:textSize="11sp"
+            android:textAppearance="@style/TextAppearance.App.Caption"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/more"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="2 mins ago" />
+
+        <ImageButton
+            android:id="@+id/more"
+            android:layout_width="40dp"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/more_options"
+            android:src="@drawable/baseline_more_vert_24"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="SmallSp"
-            tools:text="2 mins ago" />
+            app:tint="@color/hintColor" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

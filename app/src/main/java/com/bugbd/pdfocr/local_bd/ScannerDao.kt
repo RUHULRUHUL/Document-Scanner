@@ -58,6 +58,9 @@ interface ScannerDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertScanHistory(history: ScanHistory)
 
+    @Delete
+    suspend fun deleteScanHistory(history: ScanHistory)
+
     @Query("select * from ScanHistory order by id desc")
     fun getAllScanHistory(): LiveData<List<ScanHistory>>
 }

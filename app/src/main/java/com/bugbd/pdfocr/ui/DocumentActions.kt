@@ -15,7 +15,6 @@ import com.bugbd.pdfocr.bottom_sheet.BottomSheetForImage
 import com.bugbd.pdfocr.bottom_sheet.MyBottomSheetFragment
 import com.bugbd.pdfocr.helper.*
 import com.bugbd.pdfocr.helper.Utils.Companion.saveImageToGallery
-import com.bugbd.pdfocr.helper.Utils.Companion.shareImage
 import com.bugbd.pdfocr.helper.Utils.Companion.showRenameDialog
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
@@ -25,6 +24,7 @@ import com.bugbd.pdfocr.model.plainOptions
 import com.bugbd.pdfocr.model.textOptions
 import com.bugbd.pdfocr.pdf.PdfAction
 import com.bugbd.pdfocr.pdf.PdfViewerActivity
+import com.bugbd.pdfocr.share.asItem
 import com.bumptech.glide.Glide
 import io.getstream.photoview.dialog.PhotoViewDialog
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +39,7 @@ class DocumentActions(private val fragment: Fragment) {
     private fun getString(id: Int, vararg args: Any) = fragment.getString(id, *args)
 
     private val library = LibraryActions(fragment)
+    private val share get() = (fragment.requireActivity() as MainActivity).share
 
     /** What the options button offers. */
     fun show(it: ScanFile) = library.guard(listOf(it)) { showOptions(it) }
@@ -51,7 +52,13 @@ class DocumentActions(private val fragment: Fragment) {
             if (format.category == Category.IMAGE) {
                 BottomSheetForImage { selectedOption ->
                     when (selectedOption) {
-                        R.string.share -> shareImage(requireContext(), it.fileUrl)
+                        R.string.share -> share.share(listOf(it.asItem()))
+
+                        R.string.save_copy -> share.saveCopy(listOf(it.asItem()))
+
+                        R.string.option_print -> share.print(it.asItem())
+
+                        R.string.option_rename -> rename(it)
 
                         R.string.option_save_gallery -> exportImage(it)
 
@@ -85,7 +92,7 @@ class DocumentActions(private val fragment: Fragment) {
                 }
                 MyBottomSheetFragment(options) { selectedOption ->
                     when (selectedOption) {
-                        R.string.option_rename -> renamePdf(it)
+                        R.string.option_rename -> rename(it)
 
                         R.string.option_edit -> {
                             // Scans made here keep their pages and open in our editor.
@@ -101,15 +108,14 @@ class DocumentActions(private val fragment: Fragment) {
 
                         R.string.read_text -> if (isTextFile(it)) editTextFile(it) else readText(it)
 
-                        R.string.share -> Utils.shareFile(requireContext(), it.fileName, it.fileUrl)
+                        R.string.share -> share.share(listOf(it.asItem()))
+
+                        R.string.save_copy -> share.saveCopy(listOf(it.asItem()))
 
                         R.string.convert_to_pdf ->
                             (fragment.requireActivity() as MainActivity).pdfTools.officeToPdf(it.fileName, it.fileUrl)
 
-                        R.string.option_print -> {
-                            if (isTextFile(it)) Utils.showToast(requireContext(), getString(R.string.print_pdf_only))
-                            else printPdf(requireContext(), it.fileUrl.toUri(), it.fileName)
-                        }
+                        R.string.option_print -> share.print(it.asItem())
 
                         R.string.delete -> library.trash(listOf(it))
 
@@ -203,7 +209,7 @@ class DocumentActions(private val fragment: Fragment) {
         saveImageToGallery(requireContext(), file)
     }
 
-    private fun renamePdf(document: ScanFile) {
+    fun rename(document: ScanFile) {
         showRenameDialog(requireContext(), document.fileName) { name ->
             val renamed = DocumentStore.rename(requireContext(), document, name)
             if (renamed == null) {

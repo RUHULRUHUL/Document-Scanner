@@ -6,10 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.asFlow
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bugbd.pdfocr.MainActivity
@@ -25,9 +27,11 @@ import com.bugbd.pdfocr.library.TextIndex
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.Folder
 import com.bugbd.pdfocr.model.ScanFile
+import com.bugbd.pdfocr.share.asItem
 import com.bugbd.pdfocr.viewmodel.HomeViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /** The library: folders, search, filters and selection, and the trash. */
@@ -132,7 +136,8 @@ class DocumentsFragment : Fragment() {
             render()
         }
 
-        fun chosen() = (if (viewModel.inTrash) trashed else documents)?.listed.orEmpty().filter { it.id in selected }
+        // In the order they are listed, so numbered names follow it.
+        fun chosen() = shown.filter { it.id in selected }
         fun run(action: (List<ScanFile>) -> Unit) {
             val files = chosen()
             if (files.isEmpty()) return
@@ -143,11 +148,25 @@ class DocumentsFragment : Fragment() {
             }
         }
         views.move.setOnClickListener { run(actions::move) }
-        views.copy.setOnClickListener { run(actions::copy) }
-        views.favorite.setOnClickListener { run(actions::favorite) }
-        views.tags.setOnClickListener { run(actions::tags) }
-        views.lock.setOnClickListener { run(actions::lock) }
-        views.share.setOnClickListener { run(actions::share) }
+        val share = (requireActivity() as MainActivity).share
+        views.share.setOnClickListener { run { files -> share.share(files.map { it.asItem() }) } }
+        views.saveCopy.setOnClickListener { run { files -> share.saveCopy(files.map { it.asItem() }) } }
+        views.moreActions.setOnClickListener { anchor ->
+            val more = listOf<Pair<Int, (List<ScanFile>) -> Unit>>(
+                R.string.option_rename to { if (it.size == 1) documentActions.rename(it[0]) else actions.rename(it) },
+                R.string.copy_to to actions::copy,
+                R.string.option_favorite to { actions.favorite(it) },
+                R.string.tags to actions::tags,
+                R.string.lock_toggle to actions::lock
+            )
+            PopupMenu(requireContext(), anchor).apply {
+                more.forEachIndexed { i, (label, _) -> menu.add(0, i, i, label) }
+                setOnMenuItemClickListener {
+                    run(more[it.itemId].second)
+                    true
+                }
+            }.show()
+        }
         views.delete.setOnClickListener { run { actions.trash(it) } }
         views.restore.setOnClickListener { run(actions::restore) }
         views.deleteForever.setOnClickListener { run(actions::deleteForever) }
@@ -158,9 +177,10 @@ class DocumentsFragment : Fragment() {
             render()
         }
         var reading: Job? = null
-        dao.getScanFileList().observe(viewLifecycleOwner) { all ->
-            viewLifecycleOwner.lifecycleScope.launch {
-                documents = Library.read(context ?: return@launch, all)
+        // Only the newest list counts: an older one, read more slowly, must not replace it.
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.getScanFileList().asFlow().collectLatest { all ->
+                documents = Library.read(context ?: return@collectLatest, all)
                 render()
                 // Words inside new scans are read quietly, for search.
                 if (reading?.isActive != true && all.any { it.textContent == null }) {
@@ -169,9 +189,9 @@ class DocumentsFragment : Fragment() {
                 }
             }
         }
-        dao.getTrash().observe(viewLifecycleOwner) { all ->
-            viewLifecycleOwner.lifecycleScope.launch {
-                trashed = Library.read(context ?: return@launch, all)
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.getTrash().asFlow().collectLatest { all ->
+                trashed = Library.read(context ?: return@collectLatest, all)
                 render()
             }
         }
@@ -274,7 +294,7 @@ class DocumentsFragment : Fragment() {
         views.filterScroll.isVisible = !trash
         views.bar.isVisible = selecting
         (requireActivity() as MainActivity).showScanButton(!selecting)
-        listOf(views.move, views.copy, views.favorite, views.tags, views.lock, views.share, views.delete)
+        listOf(views.share, views.saveCopy, views.move, views.delete, views.moreActions)
             .forEach { it.isVisible = !trash }
         views.restore.isVisible = trash
         views.deleteForever.isVisible = trash

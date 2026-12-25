@@ -11,6 +11,12 @@ object LibraryRules {
     fun tags(text: String): List<String> =
         text.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
 
+    /** "Bill 01", "Bill 02" and so on, with as many digits as the last one needs so they sort in order. */
+    fun numbered(name: String, count: Int): List<String> {
+        val digits = count.toString().length
+        return (1..count).map { "${name.trim()} ${it.toString().padStart(digits, '0')}" }
+    }
+
     /** The folder and every folder around it, nearest first. A damaged loop stops instead of hanging. */
     fun chain(folderId: Int, folders: List<Folder>): List<Folder> {
         val byId = folders.associateBy { it.id }

@@ -17,6 +17,7 @@ import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
 import com.bugbd.pdfocr.ui.Category
 import com.bugbd.pdfocr.pdf.PdfTools
+import com.bugbd.pdfocr.share.ShareTools
 import com.bugbd.pdfocr.ui.ScanActions
 import com.bugbd.pdfocr.viewmodel.HomeViewModel
 import com.google.android.gms.ads.AdRequest
@@ -28,6 +29,7 @@ class MainActivity : BaseActivity() {
     /** Scanning and importing. A field, so its result launchers are registered in time. */
     val actions = ScanActions(this) { busy -> binding.busy.isVisible = busy }
     val pdfTools = PdfTools(this)
+    val share = ShareTools(this, pdfTools)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { viewModel.isLoading.value }
@@ -43,6 +45,13 @@ class MainActivity : BaseActivity() {
 
         val navHost = supportFragmentManager.findFragmentById(R.id.homeFragmentContainer) as NavHostFragment
         NavigationUI.setupWithNavController(binding.bottomNavigation, navHost.navController)
+        // A tab may come back with a screen on top of it, such as the scan history; it is still that tab.
+        binding.bottomNavigation.setOnItemSelectedListener {
+            NavigationUI.onNavDestinationSelected(it, navHost.navController)
+            true
+        }
+        // Tapping the open tab again leaves a screen opened on top of it, such as the scan history.
+        binding.bottomNavigation.setOnItemReselectedListener { navHost.navController.popBackStack(it.itemId, false) }
         binding.scanButton.setOnClickListener { actions.scanPdf() }
         setDarkLightThem(PreferenceManager(this).get("them", "", String::class))
         binding.adView.loadAd(AdRequest.Builder().build())

@@ -17,7 +17,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.bugbd.pdfocr.LanguageSelectedActivity
 import com.bugbd.pdfocr.R
-import com.bugbd.pdfocr.ScanDetailsActivity
 import com.bugbd.pdfocr.editor.EditorActivity
 import com.bugbd.pdfocr.editor.MAX_PAGES_PER_SCAN
 import com.bugbd.pdfocr.editor.Project
@@ -25,8 +24,6 @@ import com.bugbd.pdfocr.editor.launchPageScanner
 import com.bugbd.pdfocr.helper.Constants
 import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.helper.Utils
-import com.bugbd.pdfocr.helper.getBarCodeFormat
-import com.bugbd.pdfocr.helper.getBarcodeResult
 import com.bugbd.pdfocr.importer.BrowseActivity
 import com.bugbd.pdfocr.importer.FileKind
 import com.bugbd.pdfocr.importer.ImportActivity
@@ -34,10 +31,12 @@ import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
 import com.bugbd.pdfocr.model.ScanHistory
+import com.bugbd.pdfocr.share.CodeSheet
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.zxing.BarcodeFormat
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -168,25 +167,39 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
 
     fun readText() = activity.startActivity(Intent(activity, LanguageSelectedActivity::class.java))
 
+    /** Any QR code or barcode. The result opens at once and stays in the scan history. */
     fun scanQr() {
         val options = GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_QR_CODE, Barcode.FORMAT_AZTEC)
+            .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
             .enableAutoZoom()
             .build()
         GmsBarcodeScanning.getClient(activity, options).startScan()
             .addOnSuccessListener { barcode ->
+                val value = barcode.rawValue ?: return@addOnSuccessListener toast(R.string.code_unreadable)
+                val format = formatName(barcode.format)
                 activity.lifecycleScope.launch {
-                    val format = getBarCodeFormat(barcode.valueType, barcode)
-                    val value = getBarcodeResult(barcode.valueType, barcode)
                     dao.insertScanHistory(ScanHistory(0, format, value, Utils.getCurrentTimeMills()))
-                    activity.startActivity(
-                        Intent(activity, ScanDetailsActivity::class.java)
-                            .putExtra(ScanDetailsActivity.EXTRA_TEXT, value)
-                    )
+                    CodeSheet(activity).show(value, format)
                 }
             }
-            .addOnFailureListener { toast(R.string.scanner_unavailable) }
+            .addOnFailureListener { toast(R.string.code_scanner_unavailable) }
     }
+
+    private fun formatName(format: Int) = when (format) {
+        Barcode.FORMAT_CODE_128 -> BarcodeFormat.CODE_128
+        Barcode.FORMAT_CODE_39 -> BarcodeFormat.CODE_39
+        Barcode.FORMAT_CODE_93 -> BarcodeFormat.CODE_93
+        Barcode.FORMAT_CODABAR -> BarcodeFormat.CODABAR
+        Barcode.FORMAT_DATA_MATRIX -> BarcodeFormat.DATA_MATRIX
+        Barcode.FORMAT_EAN_13 -> BarcodeFormat.EAN_13
+        Barcode.FORMAT_EAN_8 -> BarcodeFormat.EAN_8
+        Barcode.FORMAT_ITF -> BarcodeFormat.ITF
+        Barcode.FORMAT_PDF417 -> BarcodeFormat.PDF_417
+        Barcode.FORMAT_UPC_A -> BarcodeFormat.UPC_A
+        Barcode.FORMAT_UPC_E -> BarcodeFormat.UPC_E
+        Barcode.FORMAT_AZTEC -> BarcodeFormat.AZTEC
+        else -> BarcodeFormat.QR_CODE
+    }.name
 
     /** Copies new files into permanent storage, then lists them. One bad file does not stop the rest. */
     private fun store(sources: List<Pair<Uri, String>>, description: Int, export: (java.io.File) -> Unit) {

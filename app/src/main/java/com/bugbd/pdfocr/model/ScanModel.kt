@@ -84,6 +84,7 @@ val pdfOptions: List<PdfOption> = listOf(
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
     PdfOption(R.string.option_edit, R.drawable.ic_edit),
     PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.save_copy, R.drawable.ic_download),
     PdfOption(R.string.option_print, R.drawable.ic_printer_svg),
     PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions
@@ -93,25 +94,31 @@ val officeOptions: List<PdfOption> = listOf(
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
     PdfOption(R.string.convert_to_pdf, R.drawable.ic_pdf_img),
     PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.save_copy, R.drawable.ic_download),
+    PdfOption(R.string.option_print, R.drawable.ic_printer_svg),
     PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions
 
-/** Plain text can be read and changed here, but not printed. */
 val textOptions: List<PdfOption> = listOf(
     PdfOption(R.string.open, R.drawable.ic_view),
     PdfOption(R.string.option_edit, R.drawable.ic_edit),
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
     PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.save_copy, R.drawable.ic_download),
+    PdfOption(R.string.option_print, R.drawable.ic_printer_svg),
     PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions
 
 /** A file that can only be opened elsewhere: an older Office format, or one of no known kind. */
-val plainOptions: List<PdfOption> = officeOptions.filterNot { it.title == R.string.convert_to_pdf }
+val plainOptions: List<PdfOption> = officeOptions.filterNot { it.title == R.string.convert_to_pdf || it.title == R.string.option_print }
 
 val imageOptions: List<PdfOption> = listOf(
     PdfOption(R.string.option_show, R.drawable.ic_view),
     PdfOption(R.string.read_text, R.drawable.ic_text_file),
-    PdfOption(R.string.option_save_gallery, R.drawable.ic_save),
+    PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
     PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.option_save_gallery, R.drawable.ic_save),
+    PdfOption(R.string.save_copy, R.drawable.ic_download),
+    PdfOption(R.string.option_print, R.drawable.ic_printer_svg),
     PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions

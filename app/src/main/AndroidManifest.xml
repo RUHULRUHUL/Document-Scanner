@@ -11,7 +11,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
 
+    <!-- The animated back swipe crashed the tabs when a tab was tapped during it; back is a plain step instead. -->
     <application
+        android:enableOnBackInvokedCallback="false"
         android:name=".MyApp"
         android:allowBackup="true"
         android:localeConfig="@xml/locales_config"
@@ -78,6 +80,10 @@
         <activity
             android:name=".pdfedit.PdfEditActivity"
             android:exported="false" />
+        <activity
+            android:name=".share.CreateCodeActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".pdf.PageOrganizerActivity"
             android:exported="false" />

@@ -24,6 +24,8 @@ import com.bugbd.pdfocr.databinding.ActivityPdfViewerBinding
 import com.bugbd.pdfocr.databinding.PdfThumbItemBinding
 import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.helper.Utils
+import com.bugbd.pdfocr.share.Item
+import com.bugbd.pdfocr.share.ShareTools
 import com.bugbd.pdfocr.ui.BaseActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.getstream.photoview.PhotoView
@@ -38,6 +40,7 @@ import java.io.File
 class PdfViewerActivity : BaseActivity() {
     private lateinit var binding: ActivityPdfViewerBinding
     private val tools = PdfTools(this)
+    private val shareTools = ShareTools(this, tools)
     private var pdf: OpenPdf? = null
     private var render: PageRender? = null
     private var hits: List<Hit> = emptyList()
@@ -66,7 +69,7 @@ class PdfViewerActivity : BaseActivity() {
         binding.search.setOnClickListener { showSearch(!binding.searchBar.isVisible) }
         binding.more.setOnClickListener { showTools() }
         binding.edit.setOnClickListener { tools.run(PdfAction.EDIT, name, url) }
-        binding.share.setOnClickListener { Utils.shareFile(this, name, url) }
+        binding.share.setOnClickListener { shareTools.share(listOf(Item(name, url))) }
         binding.previous.setOnClickListener { move(-1) }
         binding.next.setOnClickListener { move(1) }
         binding.query.setOnEditorActionListener { _, action, _ ->
@@ -114,11 +117,16 @@ class PdfViewerActivity : BaseActivity() {
 
     private fun showTools() {
         val actions = PdfAction.entries.filter { it != PdfAction.MERGE && it != PdfAction.IMAGES }
-        val labels = actions.map { getString(it.label) } + getString(R.string.pdf_open_other)
+        val extra = listOf<Pair<Int, () -> Unit>>(
+            R.string.option_print to { shareTools.print(Item(name, url)) },
+            R.string.save_copy to { shareTools.saveCopy(listOf(Item(name, url))) },
+            R.string.pdf_open_other to ::openElsewhere
+        )
+        val labels = (extra.map { it.first } + actions.map { it.label }).map(::getString)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.pdf_tools)
             .setItems(labels.toTypedArray()) { _, which ->
-                if (which < actions.size) tools.run(actions[which], name, url) else openElsewhere()
+                if (which < extra.size) extra[which].second() else tools.run(actions[which - extra.size], name, url)
             }
             .show()
     }
