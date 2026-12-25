@@ -2,6 +2,7 @@ package com.bugbd.pdfocr.ocr
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.bugbd.pdfocr.convert.Box
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.mlkit.vision.common.InputImage
@@ -53,6 +54,20 @@ class OcrEngine(private val context: Context, languages: Collection<OcrLanguage>
     suspend fun recognize(bitmap: Bitmap): List<OcrLine> {
         val image = InputImage.fromBitmap(bitmap, 0)
         return OcrLayout.merge(recognizers.map { toLines(it.process(image).await()) })
+    }
+
+    /** Single words with their places, for rebuilding paragraphs and tables. */
+    suspend fun words(bitmap: Bitmap): List<Box> {
+        val image = InputImage.fromBitmap(bitmap, 0)
+        val found = recognizers.map { recognizer ->
+            recognizer.process(image).await().textBlocks.flatMap { it.lines }.flatMap { it.elements }
+        }
+        // With several models, the one that is surest of the page is used.
+        return found.maxByOrNull { words -> words.sumOf { (it.confidence * it.text.length).toDouble() } }
+            .orEmpty().mapNotNull { word ->
+                val box = word.boundingBox ?: return@mapNotNull null
+                Box(word.text, box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat())
+            }
     }
 
     private fun toLines(text: Text): List<OcrLine> =

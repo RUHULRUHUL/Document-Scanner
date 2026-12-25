@@ -46,7 +46,8 @@ class ToolsFragment : Fragment() {
             },
         )
 
-        val pdf = PdfAction.entries.map { Tool(R.string.pdf_tools, it.icon, it.label) { main.pdfTools.start(it) } }
+        val pdf = PdfAction.entries.map { Tool(it.group, it.icon, it.label) { main.pdfTools.start(it) } }
+        // Grouping keeps the order of first appearance, so the Convert tools stay together.
         val tools = basics.filter { it.group == R.string.group_scan } + smart + pdf +
             basics.filter { it.group != R.string.group_scan }
 

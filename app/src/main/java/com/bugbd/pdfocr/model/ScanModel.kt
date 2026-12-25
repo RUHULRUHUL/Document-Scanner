@@ -88,6 +88,14 @@ val pdfOptions: List<PdfOption> = listOf(
     PdfOption(R.string.delete, R.drawable.ic_c)
 ) + libraryOptions
 
+val officeOptions: List<PdfOption> = listOf(
+    PdfOption(R.string.option_view, R.drawable.ic_file_open_svg),
+    PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
+    PdfOption(R.string.convert_to_pdf, R.drawable.ic_pdf_img),
+    PdfOption(R.string.share, R.drawable.ic_share_svg),
+    PdfOption(R.string.delete, R.drawable.ic_c)
+) + libraryOptions
+
 val imageOptions: List<PdfOption> = listOf(
     PdfOption(R.string.option_show, R.drawable.ic_show_img),
     PdfOption(R.string.read_text, R.drawable.ic_text_file),

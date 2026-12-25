@@ -15,6 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class MyBottomSheetFragment(
+    private val options: List<PdfOption> = pdfOptions,
     private val onOptionSelected: (Int) -> Unit = {}
 ) : BottomSheetDialogFragment() {
 
@@ -36,7 +37,7 @@ class MyBottomSheetFragment(
         binding.recyclerViewOptions.layoutManager = LinearLayoutManager(context)
         val items = mutableListOf<PdfOption>()
         items.clear()
-        items.addAll(pdfOptions)
+        items.addAll(options)
 
         val adapter = PdfOptionsAdapter(items) { option ->
             dismiss()

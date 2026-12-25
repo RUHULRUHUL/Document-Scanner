@@ -121,7 +121,7 @@ class DocumentsFragment : Fragment() {
             render()
         }
 
-        val chips = mapOf(views.chipPdf.id to Category.PDF, views.chipImages.id to Category.IMAGE, views.chipText.id to Category.TEXT)
+        val chips = mapOf(views.chipPdf.id to Category.PDF, views.chipImages.id to Category.IMAGE, views.chipText.id to Category.TEXT, views.chipOffice.id to Category.OFFICE)
         views.filters.check(
             if (viewModel.favoritesOnly) views.chipFavorites.id
             else chips.entries.find { it.value == viewModel.filter }?.key ?: views.chipAll.id

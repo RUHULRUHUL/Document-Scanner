@@ -404,4 +404,23 @@
     <string name="pdf_discard_yes">বের হন</string>
     <string name="import_protected">পাসওয়ার্ড দেওয়া আছে। খোলার সময় চাওয়া হবে।</string>
     <string name="pdf_saved_as">ডকুমেন্টে সেভ হয়েছে: %1$s</string>
+    <string name="category_office">Office</string>
+    <string name="convert_to_pdf">PDF বানান</string>
+    <string name="to_word">PDF বা ছবি থেকে Word</string>
+    <string name="to_excel">PDF বা ছবি থেকে Excel</string>
+    <string name="to_slides">PDF থেকে PowerPoint</string>
+    <string name="to_jpg">PDF থেকে JPG</string>
+    <string name="to_png">PDF থেকে PNG</string>
+    <string name="to_text">PDF থেকে লেখা</string>
+    <string name="to_long_image">একটি লম্বা ছবি</string>
+    <string name="office_to_pdf">Office থেকে PDF</string>
+    <string name="from_pictures">ছবি থেকে</string>
+    <string name="to_word_message">সীমাবদ্ধতা:\n• শুধু অনুচ্ছেদ আকারে লেখা। ফন্ট, রং, ছবি ও কলাম থাকবে না।\n• স্ক্যান করা পাতা OCR দিয়ে পড়া হয়, তাই ভুল আছে কিনা দেখুন।\n• সর্বোচ্চ ১০০ পাতা, বা ৫০টি ছবি।</string>
+    <string name="to_excel_message">সীমাবদ্ধতা:\n• শুধু সাধারণ ছাপা টেবিল, প্রতি পাতায় একটি শিট।\n• জোড়া ঘর ও জটিল বিন্যাস ভুল কলামে যেতে পারে। সংখ্যা যাচাই করুন।\n• সর্বোচ্চ ১০০ পাতা, বা ৫০টি ছবি।</string>
+    <string name="to_slides_message">সীমাবদ্ধতা:\n• প্রতিটি পাতা ছবি হিসেবে একটি স্লাইড হবে, তাই লেখা সম্পাদনা করা যাবে না।\n• সর্বোচ্চ ১০০ পাতা।</string>
+    <string name="office_to_pdf_message">সীমাবদ্ধতা:\n• শুধু লেখা ও টেবিল। ছবি, রং, চার্ট ও হুবহু বিন্যাস থাকবে না।\n• শুধু .docx, .xlsx ও .pptx; পুরোনো .doc, .xls বা .ppt নয়।</string>
+    <string name="to_text_message">সীমাবদ্ধতা:\n• শুধু সাধারণ লেখা, বিন্যাস বা ছবি ছাড়া।\n• স্ক্যান করা পাতা OCR দিয়ে পড়া হয়, তাই ভুল আছে কিনা দেখুন।\n• সর্বোচ্চ ১০০ পাতা।</string>
+    <string name="to_images_message">সীমাবদ্ধতা:\n• প্রতিটি পাতা আলাদা ছবি হয়ে ডকুমেন্টে সেভ হবে।\n• ছবির লেখা বাছাই করা যাবে না।\n• সর্বোচ্চ ১০০ পাতা।</string>
+    <string name="to_long_image_message">সীমাবদ্ধতা:\n• সব পাতা জুড়ে একটি ছবি হবে।\n• লম্বা ডকুমেন্ট ছোট করা হয়, তাই ছোট লেখা পড়তে কষ্ট হতে পারে।\n• সর্বোচ্চ ১০০ পাতা।</string>
+    <string name="convert_continue">চালিয়ে যান</string>
 </resources>

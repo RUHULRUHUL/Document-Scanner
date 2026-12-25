@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import com.bugbd.pdfocr.convert.Box
 import com.bugbd.pdfocr.ocr.openPageSource
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.cos.COSName
@@ -258,6 +259,41 @@ object PdfEngine {
         // An old XML copy of the details would contradict the new ones.
         it.documentCatalog.metadata = null
         it.save(out)
+    }
+
+    /** The words the PDF itself holds on one page, with their places. Empty for a scanned picture. */
+    fun words(file: File, index: Int): List<Box> {
+        val words = mutableListOf<Box>()
+        val letters = mutableListOf<TextPosition>()
+        val word = StringBuilder()
+        fun flush() {
+            if (word.isNotBlank() && letters.isNotEmpty()) {
+                words += Box(
+                    word.toString().trim(),
+                    letters.minOf { it.xDirAdj }, letters.minOf { it.yDirAdj - it.heightDir },
+                    letters.maxOf { it.xDirAdj + it.widthDirAdj }, letters.maxOf { it.yDirAdj }
+                )
+            }
+            word.clear()
+            letters.clear()
+        }
+        open(file).use { document ->
+            object : PDFTextStripper() {
+                override fun writeString(text: String, textPositions: MutableList<TextPosition>) {
+                    word.append(text)
+                    letters.addAll(textPositions)
+                }
+
+                override fun writeWordSeparator() = flush()
+                override fun writeLineSeparator() = flush()
+            }.apply {
+                sortByPosition = true
+                startPage = index + 1
+                endPage = index + 1
+            }.getText(document)
+            flush()
+        }
+        return words
     }
 
     /** Looks through the text of each page. Scanned pages without a text layer have none. */

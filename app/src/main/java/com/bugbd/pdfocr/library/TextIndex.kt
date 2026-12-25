@@ -2,6 +2,8 @@ package com.bugbd.pdfocr.library
 
 import android.content.Context
 import androidx.core.net.toUri
+import com.bugbd.pdfocr.convert.Ooxml
+import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
 import com.bugbd.pdfocr.ocr.OcrEngine
@@ -29,10 +31,7 @@ object TextIndex {
             val dao = ScannerDB.getInstance(context).scannerDao()
             val waiting = dao.filesWithoutText()
             if (waiting.isEmpty()) return@withLock
-            // Bangla's model also reads English; the languages last used for OCR are added.
-            val chosen = context.getSharedPreferences("ocr", Context.MODE_PRIVATE).getStringSet("languages", null)
-                .orEmpty().mapNotNull { name -> OcrLanguage.entries.find { it.name == name } }
-            OcrEngine(context, (chosen + OcrLanguage.BANGLA).distinct()).use { engine ->
+            engine(context).use { engine ->
                 engine.prepare {}
                 for (document in waiting) {
                     coroutineContext.ensureActive()
@@ -52,6 +51,13 @@ object TextIndex {
         }
     }
 
+    /** Bangla's model also reads English; the languages last used for OCR are added. */
+    fun engine(context: Context): OcrEngine {
+        val chosen = context.getSharedPreferences("ocr", Context.MODE_PRIVATE).getStringSet("languages", null)
+            .orEmpty().mapNotNull { name -> OcrLanguage.entries.find { it.name == name } }
+        return OcrEngine(context, (chosen + OcrLanguage.BANGLA).distinct())
+    }
+
     private suspend fun read(context: Context, engine: OcrEngine, document: ScanFile): String {
         val uri = document.fileUrl.toUri()
         if (Category.of(document.fileName) == Category.TEXT) {
@@ -61,6 +67,10 @@ object TextIndex {
                 val length = reader.read(buffer)
                 if (length > 0) String(buffer, 0, length) else ""
             }
+        }
+        if (Category.of(document.fileName) == Category.OFFICE) {
+            val file = DocumentStore.fileFor(context, document.fileUrl) ?: return ""
+            return runCatching { Ooxml.text(file, document.fileName.substringAfterLast('.')) }.getOrDefault("").take(MAX_CHARS)
         }
         val text = StringBuilder()
         openPageSource(context.contentResolver, uri).use { source ->

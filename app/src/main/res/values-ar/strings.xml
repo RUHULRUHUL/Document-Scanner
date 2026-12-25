@@ -404,4 +404,23 @@
     <string name="pdf_discard_yes">خروج</string>
     <string name="import_protected">محمي بكلمة مرور. ستُطلب عند الفتح.</string>
     <string name="pdf_saved_as">حُفظ في المستندات: %1$s</string>
+    <string name="category_office">Office</string>
+    <string name="convert_to_pdf">تحويل إلى PDF</string>
+    <string name="to_word">PDF أو صورة إلى Word</string>
+    <string name="to_excel">PDF أو صورة إلى Excel</string>
+    <string name="to_slides">PDF إلى PowerPoint</string>
+    <string name="to_jpg">PDF إلى JPG</string>
+    <string name="to_png">PDF إلى PNG</string>
+    <string name="to_text">PDF إلى نص</string>
+    <string name="to_long_image">صورة طويلة واحدة</string>
+    <string name="office_to_pdf">Office إلى PDF</string>
+    <string name="from_pictures">من الصور</string>
+    <string name="to_word_message">القيود:\n• نص في فقرات فقط. لا تُحفظ الخطوط والألوان والصور والأعمدة.\n• تُقرأ الصفحات الممسوحة بالتعرف الضوئي، فتحقق من الأخطاء.\n• حتى 100 صفحة أو 50 صورة.</string>
+    <string name="to_excel_message">القيود:\n• الجداول المطبوعة البسيطة فقط، ورقة لكل صفحة.\n• قد تقع الخلايا المدمجة والتخطيطات المعقدة في أعمدة خاطئة. تحقق من الأرقام.\n• حتى 100 صفحة أو 50 صورة.</string>
+    <string name="to_slides_message">القيود:\n• تصبح كل صفحة شريحة على هيئة صورة، فلا يمكن تحرير النص.\n• حتى 100 صفحة.</string>
+    <string name="office_to_pdf_message">القيود:\n• النص والجداول فقط. لا تُحفظ الصور والألوان والرسوم البيانية والتخطيط الدقيق.\n• ملفات .docx و.xlsx و.pptx فقط، وليس .doc أو .xls أو .ppt القديمة.</string>
+    <string name="to_text_message">القيود:\n• نص عادي فقط دون تخطيط أو صور.\n• تُقرأ الصفحات الممسوحة بالتعرف الضوئي، فتحقق من الأخطاء.\n• حتى 100 صفحة.</string>
+    <string name="to_images_message">القيود:\n• تُحفظ كل صفحة كصورة منفصلة في المستندات.\n• لا يمكن تحديد النص في الصورة.\n• حتى 100 صفحة.</string>
+    <string name="to_long_image_message">القيود:\n• تُدمج كل الصفحات في صورة واحدة.\n• تُصغَّر المستندات الطويلة، فقد يصعب قراءة النص الصغير.\n• حتى 100 صفحة.</string>
+    <string name="convert_continue">متابعة</string>
 </resources>

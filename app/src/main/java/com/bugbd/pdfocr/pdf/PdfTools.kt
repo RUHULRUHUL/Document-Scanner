@@ -1,6 +1,7 @@
 package com.bugbd.pdfocr.pdf
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.text.InputType
 import android.text.format.Formatter
 import android.view.ViewGroup
@@ -12,7 +13,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.bugbd.pdfocr.R
+import com.bugbd.pdfocr.convert.Converter
+import com.bugbd.pdfocr.convert.OfficePdf
 import com.bugbd.pdfocr.helper.Utils
+import com.bugbd.pdfocr.helper.mimeTypeFor
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
@@ -28,7 +32,7 @@ import kotlin.coroutines.resume
 /** A PDF ready to be worked on: always a readable file, even when the original has a password. */
 data class OpenPdf(val name: String, val file: File, val wasProtected: Boolean, val original: File)
 
-enum class PdfAction(val label: Int, val icon: Int) {
+enum class PdfAction(val label: Int, val icon: Int, val group: Int = R.string.pdf_tools) {
     MERGE(R.string.pdf_merge, R.drawable.ic_content_copy),
     PAGES(R.string.pdf_pages, R.drawable.ic_view_grid),
     COMPRESS(R.string.pdf_compress, R.drawable.ic_sort),
@@ -37,7 +41,18 @@ enum class PdfAction(val label: Int, val icon: Int) {
     WATERMARK(R.string.pdf_watermark, R.drawable.ic_text_file),
     NUMBERS(R.string.pdf_numbers, R.drawable.ic_tag),
     DETAILS(R.string.pdf_details, R.drawable.ic_rename_file),
-    IMAGES(R.string.pdf_from_images, R.drawable.ic_image_gallary)
+    IMAGES(R.string.pdf_from_images, R.drawable.ic_image_gallary),
+    TO_WORD(R.string.to_word, R.drawable.ic_file_edit_svg, R.string.group_convert),
+    TO_EXCEL(R.string.to_excel, R.drawable.ic_view_list, R.string.group_convert),
+    TO_SLIDES(R.string.to_slides, R.drawable.ic_show_img, R.string.group_convert),
+    TO_JPG(R.string.to_jpg, R.drawable.ic_image_gallary, R.string.group_convert),
+    TO_PNG(R.string.to_png, R.drawable.ic_image_gallary, R.string.group_convert),
+    TO_TEXT(R.string.to_text, R.drawable.ic_text_file, R.string.group_convert),
+    LONG_IMAGE(R.string.to_long_image, R.drawable.ic_move, R.string.group_convert),
+    OFFICE_TO_PDF(R.string.office_to_pdf, R.drawable.ic_pdf_img, R.string.group_convert);
+
+    /** Pictures can be turned into these directly, without making a PDF first. */
+    val takesPictures get() = this == TO_WORD || this == TO_EXCEL
 }
 
 /**
@@ -52,6 +67,17 @@ class PdfTools(private val activity: AppCompatActivity) {
             if (it.isNotEmpty()) imageOptions(it)
         }
 
+    private var picturesFor = PdfAction.TO_WORD
+
+    private val picturePicker =
+        activity.registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) {
+            if (it.isNotEmpty()) toOffice(picturesFor, it, "Pictures_${System.currentTimeMillis()}.pdf")
+        }
+
+    private val officePicker = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) officeToPdf(shownName(uri), uri.toString())
+    }
+
     /** Starts a tool, asking which document it is for. */
     fun start(action: PdfAction) {
         PdfEngine.init(context)
@@ -59,8 +85,13 @@ class PdfTools(private val activity: AppCompatActivity) {
             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             return
         }
+        if (action == PdfAction.OFFICE_TO_PDF) {
+            officePicker.launch(OFFICE_TYPES)
+            return
+        }
         activity.lifecycleScope.launch {
             val documents = PdfFiles.library(context)
+            if (documents.isEmpty() && action.takesPictures) return@launch pickPictures(action)
             if (documents.isEmpty()) return@launch toast(R.string.pdf_none)
             val names = documents.map { it.fileName }.toTypedArray<CharSequence>()
             if (action == PdfAction.MERGE) {
@@ -82,9 +113,17 @@ class PdfTools(private val activity: AppCompatActivity) {
                     .setTitle(action.label)
                     .setItems(names) { _, which -> run(action, documents[which].fileName, documents[which].fileUrl) }
                     .setNegativeButton(R.string.cancel, null)
+                    .apply {
+                        if (action.takesPictures) setNeutralButton(R.string.from_pictures) { _, _ -> pickPictures(action) }
+                    }
                     .show()
             }
         }
+    }
+
+    private fun pickPictures(action: PdfAction) {
+        picturesFor = action
+        picturePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     /** Runs a tool on a known document. */
@@ -103,8 +142,67 @@ class PdfTools(private val activity: AppCompatActivity) {
                     make(pdf, "numbered") { PdfEngine.stamp(pdf.file, null, true, it) }
                 }
                 PdfAction.DETAILS -> details(pdf)
-                PdfAction.IMAGES -> Unit
+                PdfAction.TO_WORD, PdfAction.TO_EXCEL -> toOffice(action, listOf(Uri.fromFile(pdf.file)), pdf.name)
+                PdfAction.TO_SLIDES -> limits(R.string.to_slides, R.string.to_slides_message) {
+                    convert(pdf.name, "pptx") { Converter.toSlides(pdf.file, it) }
+                }
+                PdfAction.TO_TEXT -> limits(action.label, R.string.to_text_message) {
+                    convert(pdf.name, "txt") { Converter.toText(context, listOf(Uri.fromFile(pdf.file)), it) }
+                }
+                PdfAction.TO_JPG -> limits(action.label, R.string.to_images_message) { toImages(pdf, false) }
+                PdfAction.TO_PNG -> limits(action.label, R.string.to_images_message) { toImages(pdf, true) }
+                PdfAction.LONG_IMAGE -> limits(action.label, R.string.to_long_image_message) {
+                    convert(pdf.name, "jpg") { Converter.toLongImage(pdf.file, it) }
+                }
+                PdfAction.IMAGES, PdfAction.OFFICE_TO_PDF -> Unit
             }
+        }
+    }
+
+    /** Word or Excel from a PDF or pictures, after saying what will and will not be kept. */
+    private fun toOffice(action: PdfAction, sources: List<Uri>, name: String) {
+        PdfEngine.init(context)
+        val word = action == PdfAction.TO_WORD
+        limits(action.label, if (word) R.string.to_word_message else R.string.to_excel_message) {
+            convert(name, if (word) "docx" else "xlsx") {
+                if (word) Converter.toWord(context, sources, it) else Converter.toExcel(context, sources, it)
+            }
+        }
+    }
+
+    fun officeToPdf(name: String, url: String) {
+        limits(R.string.office_to_pdf, R.string.office_to_pdf_message) {
+            convert(name, "pdf") { out ->
+                val extension = name.substringAfterLast('.', "")
+                OfficePdf.convert(PdfFiles.local(context, url), extension, out)
+            }
+        }
+    }
+
+    private fun shownName(uri: Uri): String = runCatching {
+        activity.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }.getOrNull() ?: "Document"
+
+    private fun convert(name: String, extension: String, write: suspend (File) -> Unit) {
+        activity.lifecycleScope.launch {
+            saved(work {
+                val out = PdfFiles.temp(context)
+                write(out)
+                PdfFiles.save(context, out, "${name.substringBeforeLast('.')}.$extension")
+            })
+        }
+    }
+
+    private fun toImages(pdf: OpenPdf, png: Boolean) {
+        val extension = if (png) "png" else "jpg"
+        activity.lifecycleScope.launch {
+            val made = work {
+                Converter.toImages(pdf.file, png, { PdfFiles.temp(context) }) { file, page ->
+                    PdfFiles.save(context, file, "${pdf.name.substringBeforeLast('.')}-page$page.$extension")
+                }
+            } ?: return@launch
+            Utils.showToast(activity, activity.getString(R.string.pdf_split_done, made))
         }
     }
 
@@ -297,6 +395,17 @@ class PdfTools(private val activity: AppCompatActivity) {
             .show()
     }
 
+    /** Says what the result can and cannot do before any conversion starts. */
+    private fun limits(title: Int, message: Int, action: () -> Unit) {
+        MaterialAlertDialogBuilder(activity)
+            .setIcon(R.drawable.ic_warning)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(R.string.convert_continue) { _, _ -> action() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun make(pdf: OpenPdf, suffix: String, write: (File) -> Unit) {
         activity.lifecycleScope.launch {
             saved(work {
@@ -359,4 +468,8 @@ class PdfTools(private val activity: AppCompatActivity) {
     }
 
     private fun toast(message: Int) = Utils.showToast(activity, activity.getString(message))
+
+    private companion object {
+        val OFFICE_TYPES = arrayOf("docx", "xlsx", "pptx").map { mimeTypeFor("a.$it") }.toTypedArray()
+    }
 }

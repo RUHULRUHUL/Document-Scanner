@@ -19,6 +19,8 @@ import com.bugbd.pdfocr.helper.Utils.Companion.shareImage
 import com.bugbd.pdfocr.helper.Utils.Companion.showRenameDialog
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
+import com.bugbd.pdfocr.model.officeOptions
+import com.bugbd.pdfocr.model.pdfOptions
 import com.bugbd.pdfocr.pdf.PdfViewerActivity
 import com.bumptech.glide.Glide
 import io.getstream.photoview.dialog.PhotoViewDialog
@@ -71,7 +73,8 @@ class DocumentActions(private val fragment: Fragment) {
                     }
                 }.show(fragment.requireActivity().supportFragmentManager, "BottomSheetForImage")
             } else {
-                MyBottomSheetFragment { selectedOption ->
+                val options = if (Category.of(it.fileName) == Category.OFFICE) officeOptions else pdfOptions
+                MyBottomSheetFragment(options) { selectedOption ->
                     when (selectedOption) {
                         R.string.option_rename -> renamePdf(it)
 
@@ -90,6 +93,9 @@ class DocumentActions(private val fragment: Fragment) {
                         R.string.read_text -> if (isTextFile(it)) editTextFile(it) else readText(it)
 
                         R.string.share -> Utils.shareFile(requireContext(), it.fileName, it.fileUrl)
+
+                        R.string.convert_to_pdf ->
+                            (fragment.requireActivity() as MainActivity).pdfTools.officeToPdf(it.fileName, it.fileUrl)
 
                         R.string.option_print -> {
                             if (isTextFile(it)) Utils.showToast(requireContext(), getString(R.string.print_pdf_only))

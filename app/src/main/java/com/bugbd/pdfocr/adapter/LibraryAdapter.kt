@@ -117,7 +117,7 @@ class LibraryAdapter(
                 }
             }
 
-            Category.TEXT -> Unit
+            Category.TEXT, Category.OFFICE -> Unit
         }
     }
 

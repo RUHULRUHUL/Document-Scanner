@@ -406,4 +406,23 @@
     <string name="pdf_discard_yes">Leave</string>
     <string name="import_protected">Password protected. You will be asked for it when opening.</string>
     <string name="pdf_saved_as">Saved to Documents: %1$s</string>
+    <string name="category_office">Office</string>
+    <string name="convert_to_pdf">Convert to PDF</string>
+    <string name="to_word">PDF or picture to Word</string>
+    <string name="to_excel">PDF or picture to Excel</string>
+    <string name="to_slides">PDF to PowerPoint</string>
+    <string name="to_jpg">PDF to JPG</string>
+    <string name="to_png">PDF to PNG</string>
+    <string name="to_text">PDF to text</string>
+    <string name="to_long_image">One long image</string>
+    <string name="office_to_pdf">Office to PDF</string>
+    <string name="from_pictures">From pictures</string>
+    <string name="to_word_message">Limits:\n• Text in paragraphs only. Fonts, colours, pictures and columns are not kept.\n• Scanned pages are read by OCR, so check for mistakes.\n• Up to 100 pages, or 50 pictures.</string>
+    <string name="to_excel_message">Limits:\n• Only simple printed tables, one sheet for each page.\n• Merged cells and complex layouts may land in the wrong columns. Check the numbers.\n• Up to 100 pages, or 50 pictures.</string>
+    <string name="to_slides_message">Limits:\n• Each page becomes one slide as a picture, so the text cannot be edited.\n• Up to 100 pages.</string>
+    <string name="office_to_pdf_message">Limits:\n• Text and tables only. Pictures, colours, charts and the exact layout are not kept.\n• Only .docx, .xlsx and .pptx, not the old .doc, .xls or .ppt.</string>
+    <string name="to_text_message">Limits:\n• Plain text only, without layout or pictures.\n• Scanned pages are read by OCR, so check for mistakes.\n• Up to 100 pages.</string>
+    <string name="to_images_message">Limits:\n• Every page is saved as a separate picture in Documents.\n• Text in a picture cannot be selected.\n• Up to 100 pages.</string>
+    <string name="to_long_image_message">Limits:\n• All pages are joined into one picture.\n• Long documents are made smaller, so small text may be hard to read.\n• Up to 100 pages.</string>
+    <string name="convert_continue">Continue</string>
 </resources>

@@ -115,7 +115,7 @@
                 android:id="@+id/categories"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:columnCount="3"
+                android:columnCount="4"
                 android:paddingHorizontal="@dimen/spacing_s" />
 
             <LinearLayout
