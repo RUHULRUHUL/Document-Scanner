@@ -59,6 +59,11 @@ class MainActivity : BaseActivity() {
             .show()
     }
 
+    /** The round button would cover the actions shown while documents are selected. */
+    fun showScanButton(show: Boolean) {
+        if (show) binding.scanButton.show() else binding.scanButton.hide()
+    }
+
     /** Switches tabs the same way a tap on the bar does. */
     fun openTab(id: Int) {
         binding.bottomNavigation.selectedItemId = id

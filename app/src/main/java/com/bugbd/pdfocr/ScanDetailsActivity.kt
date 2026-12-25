@@ -266,12 +266,16 @@ class ScanDetailsActivity : BaseActivity() {
 
     private fun save(fileName: String, write: (OutputStream) -> Unit) {
         progressDialog.showDialog()
+        val words = text.take(20_000)
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) {
                     val uri = exportDocument(applicationContext, fileName, mimeTypeFor(fileName), write)
                     ScannerDB.getInstance(applicationContext).scannerDao().insertScanFile(
-                        ScanFile(fileName = fileName, fileUrl = uri.toString(), time = Utils.getCurrentTimeMills())
+                        ScanFile(
+                            fileName = fileName, fileUrl = uri.toString(), time = Utils.getCurrentTimeMills(),
+                            textContent = words
+                        )
                     )
                 }
                 Utils.showToast(this@ScanDetailsActivity, getString(R.string.saved_file, fileName))

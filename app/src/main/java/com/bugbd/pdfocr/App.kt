@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import com.bugbd.pdfocr.helper.DocumentStore
+import com.bugbd.pdfocr.library.LibraryStore
 import com.bugbd.pdfocr.helper.Utils.Companion.channelID
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.google.android.gms.ads.MobileAds
@@ -25,6 +26,7 @@ class MyApp : Application() {
                 dao.allScanFiles().forEach { document ->
                     DocumentStore.rescue(applicationContext, document)?.let { dao.updateScanFile(it) }
                 }
+                LibraryStore(applicationContext).purge()
             }
         }
     }

@@ -112,6 +112,12 @@ class Project private constructor(val folder: File, val pages: MutableList<PageE
 
         fun of(context: Context, documentId: Int) = open(folderFor(context, documentId))
 
+        /** Copies the editable pages along with a duplicated document. */
+        fun duplicate(context: Context, fromId: Int, toId: Int) {
+            val from = folderFor(context, fromId)
+            if (from.isDirectory) from.copyRecursively(folderFor(context, toId), overwrite = true)
+        }
+
         fun delete(context: Context, documentId: Int) {
             folderFor(context, documentId).deleteRecursively()
         }

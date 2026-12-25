@@ -14,6 +14,7 @@ import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.adapter.PdfAdapter
 import com.bugbd.pdfocr.databinding.FragmentHomeBinding
 import com.bugbd.pdfocr.helper.Constants
+import com.bugbd.pdfocr.library.LibraryRules
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import kotlinx.coroutines.flow.collectLatest
@@ -65,15 +66,17 @@ class HomeFragment : Fragment() {
                 val context = context ?: return@collectLatest
                 val library = Library.read(context, all)
                 views.loading.isVisible = false
-                views.emptyState.root.isVisible = library.documents.isEmpty()
-                views.seeAll.isVisible = library.documents.isNotEmpty()
-                recent.updateItems(library.documents.take(RECENT))
+                views.emptyState.root.isVisible = library.listed.isEmpty()
+                views.seeAll.isVisible = library.listed.isNotEmpty()
+                val folders = dao.allFolders()
+                // Locked documents are not previewed on the front page.
+                recent.updateItems(library.listed.filterNot { LibraryRules.locked(it, folders) }.take(RECENT))
                 views.tvStorage.text = getString(
-                    R.string.storage_used, library.documents.size, Formatter.formatShortFileSize(context, library.bytes)
+                    R.string.storage_used, library.listed.size, Formatter.formatShortFileSize(context, library.bytes)
                 )
                 views.categories.removeAllViews()
                 Category.entries.forEach { category ->
-                    val count = library.documents.count { Category.of(it.fileName) == category }
+                    val count = library.listed.count { Category.of(it.fileName) == category }
                     views.categories.addCard(category.icon, getString(R.string.category_count, getString(category.label), count)) {
                         main.openDocuments(category)
                     }

@@ -10,6 +10,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel : ViewModel() {
+    // Where the library is; kept while switching tabs.
+    var folderId = 0
+    var inTrash = false
+    var query = ""
+    var favoritesOnly = false
+    /** Locked folders opened with the screen lock, until they are left. */
+    val openedFolders = mutableSetOf<Int>()
+
     private val _isLoading = MutableStateFlow(true)
     val isLoading = _isLoading.asStateFlow()
 

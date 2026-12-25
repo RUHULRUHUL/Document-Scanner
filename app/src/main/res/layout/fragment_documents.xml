@@ -6,11 +6,105 @@
     android:background="@color/background"
     android:orientation="vertical">
 
-    <include
-        android:id="@+id/appbar"
-        layout="@layout/appbar_layout" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/spacing_s">
+
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/baseline_arrow_back_24"
+            app:tint="@color/textColor" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/spacing_s"
+            android:text="@string/documents"
+            android:textAppearance="@style/TextAppearance.App.Title" />
+
+        <ImageButton
+            android:id="@+id/sort"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/sort_by"
+            android:src="@drawable/ic_sort"
+            app:tint="@color/textColor" />
+        <ImageButton
+            android:id="@+id/layout"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/change_view"
+            android:src="@drawable/ic_view_grid"
+            app:tint="@color/textColor" />
+        <ImageButton
+            android:id="@+id/newFolder"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/new_folder"
+            android:src="@drawable/ic_new_folder"
+            app:tint="@color/textColor" />
+        <ImageButton
+            android:id="@+id/trash"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/trash"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/textColor" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/selectAll"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target"
+            android:text="@string/select_all"
+            android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/emptyTrash"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target"
+            android:text="@string/empty_trash"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/searchBox"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_m"
+        app:boxCornerRadiusBottomEnd="28dp"
+        app:boxCornerRadiusBottomStart="28dp"
+        app:boxCornerRadiusTopEnd="28dp"
+        app:boxCornerRadiusTopStart="28dp"
+        app:endIconMode="clear_text"
+        app:hintEnabled="false"
+        app:startIconDrawable="@drawable/ic_search">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/search"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/search_documents"
+            android:imeOptions="actionSearch"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <HorizontalScrollView
+        android:id="@+id/filterScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/spacing_m"
@@ -30,6 +124,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_all" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFavorites"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/favorites" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipPdf"
                 style="@style/Widget.Material3.Chip.Filter"
@@ -52,14 +152,12 @@
     </HorizontalScrollView>
 
     <TextView
-            android:id="@+id/notice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.App.Caption"
-            android:layout_marginHorizontal="@dimen/spacing_l"
-            android:textColor="@color/errorColor"
-            android:visibility="gone"
-            />
+        android:id="@+id/notice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_l"
+        android:textAppearance="@style/TextAppearance.App.Caption"
+        android:visibility="gone" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/loading"
@@ -77,8 +175,110 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/documentsRV"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="40dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        android:paddingHorizontal="@dimen/spacing_s"
+        android:paddingBottom="40dp" />
+
+    <LinearLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:elevation="8dp"
+        android:paddingHorizontal="@dimen/spacing_xs"
+        android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/move"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/move"
+                app:icon="@drawable/ic_move" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/copy"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/copy_short"
+                app:icon="@drawable/ic_content_copy" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/favorite"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/favorite"
+                app:icon="@drawable/ic_star" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tags"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/tags"
+                app:icon="@drawable/ic_tag" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/lock"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/lock"
+                app:icon="@drawable/ic_lock" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/share"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/share"
+                app:icon="@drawable/baseline_share_24" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/delete"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/delete"
+                app:icon="@drawable/ic_delete" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/restore"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/restore"
+                app:icon="@drawable/ic_restore" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/deleteForever"
+                style="@style/Widget.App.ToolButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="11sp"
+                android:text="@string/delete_forever"
+                app:icon="@drawable/ic_delete" />
+    </LinearLayout>
 </LinearLayout>

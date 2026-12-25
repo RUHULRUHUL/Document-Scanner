@@ -20,7 +20,6 @@ import com.bugbd.pdfocr.helper.Utils.Companion.showRenameDialog
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
 import com.bumptech.glide.Glide
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.getstream.photoview.dialog.PhotoViewDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,7 +32,15 @@ class DocumentActions(private val fragment: Fragment) {
     private fun requireContext() = fragment.requireContext()
     private fun getString(id: Int, vararg args: Any) = fragment.getString(id, *args)
 
-    fun show(it: ScanFile) {
+    private val library = LibraryActions(fragment)
+
+    /** What the options button offers. */
+    fun show(it: ScanFile) = library.guard(listOf(it)) { showOptions(it) }
+
+    /** A tap opens the document. */
+    fun open(document: ScanFile) = library.guard(listOf(document)) { view(document) }
+
+    private fun showOptions(it: ScanFile) {
             if (it.fileName.contains(".jpeg", ignoreCase = true) ||
                 it.fileName.contains(".jpg", ignoreCase = true) ||
                 it.fileName.contains(".png", ignoreCase = true)
@@ -44,7 +51,17 @@ class DocumentActions(private val fragment: Fragment) {
 
                         R.string.option_save_gallery -> exportImage(it)
 
-                        R.string.delete -> confirmDelete(it)
+                        R.string.delete -> library.trash(listOf(it))
+
+                        R.string.option_favorite -> library.favorite(listOf(it))
+
+                        R.string.tags -> library.tags(listOf(it))
+
+                        R.string.move_to -> library.move(listOf(it))
+
+                        R.string.duplicate -> library.duplicate(it)
+
+                        R.string.lock_toggle -> library.lock(listOf(it))
 
                         R.string.read_text -> readText(it)
 
@@ -81,7 +98,17 @@ class DocumentActions(private val fragment: Fragment) {
                             else printPdf(requireContext(), it.fileUrl.toUri(), it.fileName)
                         }
 
-                        R.string.delete -> confirmDelete(it)
+                        R.string.delete -> library.trash(listOf(it))
+
+                        R.string.option_favorite -> library.favorite(listOf(it))
+
+                        R.string.tags -> library.tags(listOf(it))
+
+                        R.string.move_to -> library.move(listOf(it))
+
+                        R.string.duplicate -> library.duplicate(it)
+
+                        R.string.lock_toggle -> library.lock(listOf(it))
                     }
                 }.show(fragment.requireActivity().supportFragmentManager, "PdfOptionsBottomSheet")
             }
@@ -94,25 +121,6 @@ class DocumentActions(private val fragment: Fragment) {
             Intent(requireContext(), LanguageSelectedActivity::class.java)
                 .putExtra(LanguageSelectedActivity.EXTRA_INPUT, input.toString())
         )
-    }
-
-    private fun confirmDelete(document: ScanFile) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete_title)
-            .setMessage(getString(R.string.delete_message, document.fileName))
-            .setPositiveButton(R.string.delete) { _, _ ->
-                val context = requireContext().applicationContext
-                viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) {
-                        DocumentStore.delete(context, document.fileUrl)
-                        Project.delete(context, document.id)
-                    }
-                    dao.deleteFile(document)
-                    Utils.showToast(requireContext(), getString(R.string.deleted, document.fileName))
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private companion object {
@@ -144,13 +152,14 @@ class DocumentActions(private val fragment: Fragment) {
     /** Opens the newest document of this name, as listed in the scan history. */
     fun viewByName(name: String) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val file = dao.allScanFiles().filter { it.fileName == name }.maxByOrNull { it.time }
+            val file = dao.allScanFiles().filter { it.fileName == name && it.deletedAt == 0L }.maxByOrNull { it.time }
             if (file == null) Utils.showToast(requireContext(), getString(R.string.document_gone))
-            else view(file)
+            else open(file)
         }
     }
 
-    fun view(file: ScanFile) {
+    private fun view(file: ScanFile) {
+        fragment.viewLifecycleOwner.lifecycleScope.launch { dao.setOpened(file.id, System.currentTimeMillis()) }
         val intent = Intent(Intent.ACTION_VIEW)
         val uri = if (file.fileUrl.startsWith("content://")) {
             file.fileUrl.toUri()

@@ -83,6 +83,9 @@ dependencies {
     implementation ("androidx.navigation:navigation-ui-ktx:2.8.9")
     implementation("io.coil-kt:coil:2.5.0")
 
+    // Fingerprint, face or screen lock for locked documents
+    implementation("androidx.biometric:biometric:1.1.0")
+
     //room
     implementation("androidx.room:room-runtime:2.8.4")
     kapt("androidx.room:room-compiler:2.8.4")

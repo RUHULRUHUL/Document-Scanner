@@ -56,7 +56,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val time = Utils.getCurrentTimeMills()
         val url = DocumentStore.uriFor(context, target).toString()
         if (existing != null && kept != null) {
-            dao.updateScanFile(existing.copy(time = time))
+            dao.updateScanFile(existing.copy(time = time, textContent = null))
             PdfBitmapCache.remove(existing.fileUrl)
             withContext(Dispatchers.IO) { project.attachTo(context, existing.id) }
         } else {
