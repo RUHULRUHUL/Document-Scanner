@@ -16,11 +16,22 @@
         android:elevation="0dp"
         app:titleTextColor="@color/background">
 
+        <ImageView
+            android:id="@+id/icBack"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:contentDescription="@string/back"
+            android:padding="@dimen/spacing_m"
+            android:src="@drawable/baseline_arrow_back_24"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/textColor" />
+
         <TextView
             android:layout_width="0dp"
             android:textStyle="bold"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_marginStart="16dp"
+            app:layout_constraintStart_toEndOf="@id/icBack"
             android:textSize="18sp"
             android:text="@string/qr_scans"
             app:layout_constraintTop_toTopOf="parent"

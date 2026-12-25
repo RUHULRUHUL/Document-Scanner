@@ -11,6 +11,7 @@
     <!-- Left Side Text -->
     <TextView
         android:id="@+id/tvTitle"
+        android:textAlignment="viewStart"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ellipsize="end"

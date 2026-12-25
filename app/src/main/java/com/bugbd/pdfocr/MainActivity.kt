@@ -6,18 +6,24 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.NavigationUI
 import com.bugbd.pdfocr.databinding.ActivityMainBinding
 import com.bugbd.pdfocr.ext.setDarkLightThem
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
+import com.bugbd.pdfocr.ui.Category
+import com.bugbd.pdfocr.ui.ScanActions
 import com.bugbd.pdfocr.viewmodel.HomeViewModel
 import com.google.android.gms.ads.AdRequest
 
 class MainActivity : BaseActivity() {
     private val viewModel: HomeViewModel by viewModels()
     private lateinit var binding: ActivityMainBinding
+
+    /** Scanning and importing. A field, so its result launchers are registered in time. */
+    val actions = ScanActions(this) { busy -> binding.busy.isVisible = busy }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { viewModel.isLoading.value }
@@ -33,7 +39,18 @@ class MainActivity : BaseActivity() {
 
         val navHost = supportFragmentManager.findFragmentById(R.id.homeFragmentContainer) as NavHostFragment
         NavigationUI.setupWithNavController(binding.bottomNavigation, navHost.navController)
+        binding.scanButton.setOnClickListener { actions.scanPdf() }
         setDarkLightThem(PreferenceManager(this).get("them", "", String::class))
         binding.adView.loadAd(AdRequest.Builder().build())
+    }
+
+    /** Switches tabs the same way a tap on the bar does. */
+    fun openTab(id: Int) {
+        binding.bottomNavigation.selectedItemId = id
+    }
+
+    fun openDocuments(category: Category?) {
+        viewModel.filter = category
+        openTab(R.id.documentsFragment)
     }
 }

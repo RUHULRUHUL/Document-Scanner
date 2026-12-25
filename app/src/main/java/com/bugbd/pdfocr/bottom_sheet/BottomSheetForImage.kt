@@ -15,7 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class BottomSheetForImage(
-    private val onOptionSelected: (Int) -> Unit
+    private val onOptionSelected: (Int) -> Unit = {}
 ) : BottomSheetDialogFragment() {
 
     private var _binding: BottomSheetBinding? = null

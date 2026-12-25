@@ -1,0 +1,160 @@
+package com.bugbd.pdfocr.ui
+
+import android.content.Intent
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.bugbd.pdfocr.R
+import com.bugbd.pdfocr.ScanDetailsActivity
+import com.bugbd.pdfocr.bottom_sheet.BottomSheetForImage
+import com.bugbd.pdfocr.bottom_sheet.MyBottomSheetFragment
+import com.bugbd.pdfocr.helper.*
+import com.bugbd.pdfocr.helper.Utils.Companion.saveImageToGallery
+import com.bugbd.pdfocr.helper.Utils.Companion.shareImage
+import com.bugbd.pdfocr.helper.Utils.Companion.showRenameDialog
+import com.bugbd.pdfocr.local_bd.ScannerDB
+import com.bugbd.pdfocr.model.ScanFile
+import com.bumptech.glide.Glide
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.getstream.photoview.dialog.PhotoViewDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** What can be done with a listed document. Shared by Home and Documents. */
+class DocumentActions(private val fragment: Fragment) {
+    private val dao get() = ScannerDB.getInstance(requireContext()).scannerDao()
+    private val viewLifecycleOwner get() = fragment.viewLifecycleOwner
+    private fun requireContext() = fragment.requireContext()
+    private fun getString(id: Int, vararg args: Any) = fragment.getString(id, *args)
+
+    fun show(it: ScanFile) {
+            if (it.fileName.contains(".jpeg", ignoreCase = true) ||
+                it.fileName.contains(".jpg", ignoreCase = true) ||
+                it.fileName.contains(".png", ignoreCase = true)
+            ) {
+                BottomSheetForImage { selectedOption ->
+                    when (selectedOption) {
+                        R.string.share -> shareImage(requireContext(), it.fileUrl)
+
+                        R.string.option_save_gallery -> exportImage(it)
+
+                        R.string.delete -> confirmDelete(it)
+
+                        R.string.option_show -> {
+                            PhotoViewDialog.Builder(context = requireContext(), images = listOf(it.fileUrl)) { imageView, url ->
+                                Glide.with(fragment).load(url).into(imageView)
+                            }.build().show()
+                        }
+                    }
+                }.show(fragment.requireActivity().supportFragmentManager, "BottomSheetForImage")
+            } else {
+                MyBottomSheetFragment { selectedOption ->
+                    when (selectedOption) {
+                        R.string.option_rename -> renamePdf(it)
+
+                        R.string.option_edit -> {
+                            if (isTextFile(it)) editTextFile(it)
+                            else openPdfInEditor(requireContext(), it.fileUrl.toUri())
+                        }
+
+                        R.string.option_view -> browsePdfFile(it)
+
+                        R.string.share -> Utils.shareFile(requireContext(), it.fileName, it.fileUrl)
+
+                        R.string.option_print -> {
+                            if (isTextFile(it)) Utils.showToast(requireContext(), getString(R.string.print_pdf_only))
+                            else printPdf(requireContext(), it.fileUrl.toUri(), it.fileName)
+                        }
+
+                        R.string.delete -> confirmDelete(it)
+                    }
+                }.show(fragment.requireActivity().supportFragmentManager, "PdfOptionsBottomSheet")
+            }
+    }
+
+    private fun confirmDelete(document: ScanFile) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_title)
+            .setMessage(getString(R.string.delete_message, document.fileName))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                val context = requireContext().applicationContext
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { DocumentStore.delete(context, document.fileUrl) }
+                    dao.deleteFile(document)
+                    Utils.showToast(requireContext(), getString(R.string.deleted, document.fileName))
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private companion object {
+        const val MAX_EDITABLE_CHARS = 200_000
+    }
+
+    private fun isTextFile(file: ScanFile) = file.fileName.endsWith(".txt", ignoreCase = true)
+
+    private fun editTextFile(file: ScanFile) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    requireContext().contentResolver.openInputStream(file.fileUrl.toUri())
+                        ?.bufferedReader()?.use { it.readText() }
+                }.getOrNull()
+            }
+            when {
+                text == null -> Utils.showToast(requireContext(), getString(R.string.file_unreadable))
+                // Too large to hand to another screen safely.
+                text.length > MAX_EDITABLE_CHARS -> browsePdfFile(file)
+                else -> fragment.startActivity(
+                    Intent(requireContext(), ScanDetailsActivity::class.java)
+                        .putExtra(ScanDetailsActivity.EXTRA_TEXT, text)
+                )
+            }
+        }
+    }
+
+    private fun browsePdfFile(file: ScanFile) {
+        val intent = Intent(Intent.ACTION_VIEW)
+        val uri = if (file.fileUrl.startsWith("content://")) {
+            file.fileUrl.toUri()
+        } else {
+            val fileToOpen = Utils.getSafeFile(file.fileUrl)
+            FileProvider.getUriForFile(
+                requireContext(),
+                "${requireContext().packageName}.provider",
+                fileToOpen
+            )
+        }
+        intent.setDataAndType(uri, mimeTypeFor(file.fileName))
+        intent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NO_HISTORY
+
+        try {
+            requireContext().startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), R.string.no_app_for_file, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun exportImage(document: ScanFile) {
+        val file = DocumentStore.fileFor(requireContext(), document.fileUrl) ?: Utils.getSafeFile(document.fileUrl)
+        saveImageToGallery(requireContext(), file)
+    }
+
+    private fun renamePdf(document: ScanFile) {
+        showRenameDialog(requireContext(), document.fileName) { name ->
+            val renamed = DocumentStore.rename(requireContext(), document, name)
+            if (renamed == null) {
+                Utils.showToast(requireContext(), getString(R.string.rename_failed))
+            } else {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    dao.updateScanFile(renamed)
+                    Utils.showToast(requireContext(), getString(R.string.renamed))
+                }
+            }
+        }
+    }
+}

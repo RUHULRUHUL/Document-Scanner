@@ -4,13 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.io.Serializable
 
-data class OnboardingItem(
-    val imageRes: Int,
-    val title: String,
-    val description: String,
-    val lottieRes: Int? = null,
-    val gifRes: Int? = null
-)
+data class OnboardingItem(val icon: Int, val title: Int, val body: Int)
 
 data class PdfOption(val title: Int, val iconRes: Int)
 

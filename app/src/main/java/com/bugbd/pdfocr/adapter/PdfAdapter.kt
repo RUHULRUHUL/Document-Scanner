@@ -24,18 +24,7 @@ class PdfAdapter(
     private val shareEvent:(model: ScanFile) -> Unit
 ) : RecyclerView.Adapter<PdfAdapter.ViewHolder>() {
     private val list: MutableList<ScanFile> = mutableListOf()
-    fun updateItems(newList: List<ScanFile>) {
-        // Filter out files that don't exist, are empty, or cause errors
-        val filteredList = newList.filter { item ->
-            try {
-                val uri = item.fileUrl.toUri()
-                val size = getPdfFileSizeFromUri(context, uri)
-                size > 0
-            } catch (e: Exception) {
-                false
-            }
-        }
-
+    fun updateItems(filteredList: List<ScanFile>) {
         val diffResult = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
             override fun getOldListSize() = list.size
             override fun getNewListSize() = filteredList.size
@@ -70,16 +59,6 @@ class PdfAdapter(
         try {
             val item = list.getOrNull(position) ?: return
             
-            // Animation for item appearance
-            holder.itemView.alpha = 0f
-            holder.itemView.translationY = 50f
-            holder.itemView.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(400)
-                .setStartDelay(position * 50L)
-                .start()
-
             if (item.fileName.isNotEmpty()) {
                 val fileUri = try {
                     item.fileUrl.toUri()

@@ -1,39 +1,24 @@
 package com.bugbd.pdfocr.ui
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.transition.TransitionManager
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.navigation.fragment.findNavController
+import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
-import com.bugbd.pdfocr.ScanDetailsActivity
 import com.bugbd.pdfocr.adapter.QRScanAdapter
 import com.bugbd.pdfocr.databinding.FragmentScansDataBinding
-import com.bugbd.pdfocr.helper.Utils
-import com.bugbd.pdfocr.helper.getBarCodeFormat
-import com.bugbd.pdfocr.helper.getBarcodeResult
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.local_bd.ScannerDB
-import com.bugbd.pdfocr.model.ScanHistory
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import kotlinx.coroutines.launch
 
 class ScansDataFragment : Fragment() {
     private lateinit var binding: FragmentScansDataBinding
     private lateinit var preferenceManager: PreferenceManager
     private lateinit var scannerDB: ScannerDB
-    val barCodeOptions  = GmsBarcodeScannerOptions.Builder()
-        .setBarcodeFormats(
-            Barcode.FORMAT_QR_CODE,
-            Barcode.FORMAT_AZTEC)
-        .enableAutoZoom()
-        .build()
     private lateinit var adapter: QRScanAdapter
     
     override fun onCreateView(
@@ -79,6 +64,7 @@ class ScansDataFragment : Fragment() {
     }
 
     private fun clickEvent() {
+        binding.icBack.setOnClickListener { findNavController().popBackStack() }
         binding.icScan.setOnClickListener {
             openCamera()
         }
@@ -88,25 +74,5 @@ class ScansDataFragment : Fragment() {
 
     }
 
-    private fun openCamera(){
-        val barCodeScanner = GmsBarcodeScanning.getClient(requireContext(), barCodeOptions)
-        barCodeScanner.startScan()
-            .addOnSuccessListener { barcode ->
-                lifecycleScope.launch {
-                    val formatType = getBarCodeFormat(type = barcode.valueType,barcode)
-                    val scanData = getBarcodeResult(type = barcode.valueType,barcode)
-                    val scanHistory = ScanHistory(0, formatType, scanData, Utils.getCurrentTimeMills())
-                    scannerDB.scannerDao().insertScanHistory(scanHistory)
-                    val intent = Intent(requireContext(), ScanDetailsActivity::class.java)
-                    intent.putExtra("scanned_text", scanData)
-                    startActivity(intent)
-                }
-            }
-            .addOnCanceledListener {
-                // Task canceled
-            }
-            .addOnFailureListener { e ->
-                // Task failed with an exception
-            }
-    }
+    private fun openCamera() = (requireActivity() as MainActivity).actions.scanQr()
 }

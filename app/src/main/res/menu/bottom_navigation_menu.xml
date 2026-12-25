@@ -1,21 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-
-    <item
-        android:id="@+id/homeFragment"
-        android:icon="@drawable/ic_pdf_img"
-        android:title="@string/documents" />
-
-    <item
-        android:id="@+id/scansDataFragment"
-        android:icon="@drawable/baseline_history_24"
-        android:title="@string/scans_data" />
-
-    <item
-        android:id="@+id/settingsFragment"
-        android:icon="@drawable/ic_app_setting"
-        android:title="@string/settings" />
-
-
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/homeFragment" android:icon="@drawable/ic_home" android:title="@string/home" />
+    <item android:id="@+id/documentsFragment" android:icon="@drawable/ic_pdf_img" android:title="@string/documents" />
+    <!-- Space under the central Scan button. -->
+    <item android:id="@+id/scanSlot" android:enabled="false" android:title="@string/scan" />
+    <item android:id="@+id/toolsFragment" android:icon="@drawable/ic_tools" android:title="@string/tools" />
+    <item android:id="@+id/settingsFragment" android:icon="@drawable/ic_app_setting" android:title="@string/settings" />
 </menu>

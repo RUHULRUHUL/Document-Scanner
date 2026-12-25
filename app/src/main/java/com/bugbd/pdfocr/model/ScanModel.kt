@@ -51,19 +51,6 @@ data class BarCodeModel(
     var format: String = "",
 )
 
-data class ScanItem(
-    val id: Int = 0,
-    val icon: Int = 0,
-    val title: Int = 0
-    )
-
-val scanItems = listOf(
-    ScanItem(id = 0, icon = R.drawable.pdf, title = R.string.tool_scan_pdf),
-    ScanItem(id = 1, icon = R.drawable.ic_image_gallary, title = R.string.tool_capture_image),
-    ScanItem(id = 2, icon = R.drawable.ic_qr_scan_svg, title = R.string.tool_ocr),
-    ScanItem(id = 4, icon = R.drawable.baseline_qr_code_2_24, title = R.string.tool_qr_scan),
-)
-
 val pdfOptions = listOf(
     PdfOption(R.string.option_view, R.drawable.ic_file_open_svg),
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
