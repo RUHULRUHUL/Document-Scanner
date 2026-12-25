@@ -53,6 +53,7 @@ data class BarCodeModel(
 
 val pdfOptions = listOf(
     PdfOption(R.string.option_view, R.drawable.ic_file_open_svg),
+    PdfOption(R.string.read_text, R.drawable.ic_text_file),
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
     PdfOption(R.string.option_edit, R.drawable.ic_file_edit_svg),
     PdfOption(R.string.share, R.drawable.ic_share_svg),
@@ -62,6 +63,7 @@ val pdfOptions = listOf(
 
 val imageOptions = listOf(
     PdfOption(R.string.option_show, R.drawable.ic_show_img),
+    PdfOption(R.string.read_text, R.drawable.ic_text_file),
     PdfOption(R.string.option_save_gallery, R.drawable.ic_image_gallary),
     PdfOption(R.string.share, R.drawable.ic_share_svg),
     PdfOption(R.string.delete, R.drawable.ic_c)

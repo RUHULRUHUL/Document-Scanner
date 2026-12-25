@@ -1,121 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:id="@+id/mainLayout"
-    android:background="@color/topBottomColor"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:background="@color/background"
+    android:orientation="vertical">
 
-
-    <!-- Toolbar -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:background="@color/topBottomColor"
-        android:elevation="0dp">
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/spacing_xs">
 
-        <ImageView
+        <ImageButton
             android:id="@+id/icBackImg"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:padding="8dp"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
             android:src="@drawable/baseline_arrow_back_24"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/textColor" />
 
         <TextView
+            android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/spacing_s"
             android:text="@string/document_to_text_ocr"
-            android:textColor="@color/textColor"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/icBackImg"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:textAppearance="@style/TextAppearance.App.Title" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@+id/bottomLayout"
-        app:layout_constraintTop_toBottomOf="@id/toolbar">
+        android:layout_weight="1">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/infoCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                app:cardCornerRadius="@dimen/corner_card"
-                app:cardElevation="0dp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="12dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_language"
-                        app:tint="?attr/colorPrimary" />
-
-                    <TextView
-                        android:id="@+id/pdfLabelTxt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:textColor="@color/hintColor"
-                        android:textSize="13sp"
-                        android:text="@string/ocr_language_info" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_m">
 
             <TextView
-                android:id="@+id/selectTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/select_ocr_languages"
-                android:textColor="@color/textColor"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/infoCard" />
+                android:paddingHorizontal="6dp"
+                android:text="@string/ocr_step_language"
+                android:textAppearance="@style/TextAppearance.App.Section" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/languageRV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/spacing_s"
                 android:layoutAnimation="@anim/layout_animation_fall_down"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                app:layout_constraintTop_toBottomOf="@+id/selectTitle"
-                app:spanCount="2"
-                tools:itemCount="8"
-                tools:listitem="@layout/language_row" />
+                android:nestedScrollingEnabled="false" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m"
+                android:paddingHorizontal="6dp"
+                android:text="@string/ocr_language_info"
+                android:textAppearance="@style/TextAppearance.App.Caption" />
+        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
@@ -125,9 +78,7 @@
         android:background="@drawable/bottom_sheet_dialog_bg"
         android:elevation="8dp"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="16dp"
-        app:layout_constraintBottom_toBottomOf="parent">
+        android:padding="@dimen/spacing_m">
 
         <LinearLayout
             android:id="@+id/actions"
@@ -135,47 +86,150 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/gotoScan"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/sourceTitle"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:backgroundTint="?attr/colorPrimary"
-                android:textStyle="bold"
-                app:cornerRadius="16dp"
-                android:minHeight="48dp"
-                android:text="@string/scan_with_camera"
-                android:textAllCaps="false"
-                android:textColor="?attr/colorOnPrimary" />
+                android:layout_marginBottom="@dimen/spacing_s"
+                android:paddingHorizontal="6dp"
+                android:text="@string/ocr_step_source"
+                android:textAppearance="@style/TextAppearance.App.Section" />
 
             <LinearLayout
+                android:id="@+id/sources"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:baselineAligned="false">
 
-            <com.google.android.material.button.MaterialButton
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:id="@+id/pickImages"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:minHeight="48dp"
-                android:text="@string/pick_images"
-                android:textAllCaps="false"
-                android:textColor="@color/textColor" />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/gotoScan"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="?attr/colorPrimary"
+                    app:cardCornerRadius="@dimen/corner_card"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
 
-            <com.google.android.material.button.MaterialButton
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:id="@+id/pickPdf"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:minHeight="48dp"
-                android:text="@string/pick_pdf"
-                android:textAllCaps="false"
-                android:textColor="@color/textColor" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:minHeight="88dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_s">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_marginTop="@dimen/spacing_s"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/baseline_camera_24"
+                            app:tint="?attr/colorOnPrimary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_s"
+                            android:gravity="center"
+                            android:text="@string/source_camera"
+                            android:textAppearance="@style/TextAppearance.App.Body"
+                            android:textColor="?attr/colorOnPrimary"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/pickImages"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                    app:cardCornerRadius="@dimen/corner_card"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:minHeight="88dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_s">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_marginTop="@dimen/spacing_s"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_image_gallary"
+                            app:tint="?attr/colorOnPrimaryContainer" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_s"
+                            android:gravity="center"
+                            android:text="@string/source_image"
+                            android:textAppearance="@style/TextAppearance.App.Body"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/pickPdf"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                    app:cardCornerRadius="@dimen/corner_card"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:minHeight="88dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_s">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_marginTop="@dimen/spacing_s"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_pdf_icon_svg"
+                            app:tint="?attr/colorOnPrimaryContainer" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_s"
+                            android:gravity="center"
+                            android:text="@string/source_pdf"
+                            android:textAppearance="@style/TextAppearance.App.Body"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/readDocument"
+                style="@style/Widget.Material3.Button.UnelevatedButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="@string/read_this_document"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -190,27 +244,22 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityLiveRegion="polite"
+                android:gravity="center"
                 android:text="@string/ocr_preparing"
-                android:textColor="@color/textColor"
-                android:textSize="14sp" />
+                android:textAppearance="@style/TextAppearance.App.Section" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="12dp"
-                android:indeterminate="true"
-                app:indicatorColor="?attr/colorPrimary" />
+                android:layout_marginVertical="@dimen/spacing_m"
+                android:indeterminate="true" />
 
             <com.google.android.material.button.MaterialButton
-                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:id="@+id/cancelOcr"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/cancel"
-                android:textAllCaps="false"
-                android:textColor="@color/textColor" />
+                android:layout_height="@dimen/touch_target"
+                android:text="@string/cancel" />
         </LinearLayout>
     </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

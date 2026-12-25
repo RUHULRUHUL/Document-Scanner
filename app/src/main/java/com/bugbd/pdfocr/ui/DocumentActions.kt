@@ -6,6 +6,7 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.bugbd.pdfocr.LanguageSelectedActivity
 import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.editor.Project
@@ -45,6 +46,8 @@ class DocumentActions(private val fragment: Fragment) {
 
                         R.string.delete -> confirmDelete(it)
 
+                        R.string.read_text -> readText(it)
+
                         R.string.option_show -> {
                             PhotoViewDialog.Builder(context = requireContext(), images = listOf(it.fileUrl)) { imageView, url ->
                                 Glide.with(fragment).load(url).into(imageView)
@@ -69,6 +72,8 @@ class DocumentActions(private val fragment: Fragment) {
 
                         R.string.option_view -> view(it)
 
+                        R.string.read_text -> if (isTextFile(it)) editTextFile(it) else readText(it)
+
                         R.string.share -> Utils.shareFile(requireContext(), it.fileName, it.fileUrl)
 
                         R.string.option_print -> {
@@ -80,6 +85,15 @@ class DocumentActions(private val fragment: Fragment) {
                     }
                 }.show(fragment.requireActivity().supportFragmentManager, "PdfOptionsBottomSheet")
             }
+    }
+
+    private fun readText(document: ScanFile) {
+        val input = if (document.fileUrl.startsWith("content://")) document.fileUrl.toUri()
+        else (DocumentStore.fileFor(requireContext(), document.fileUrl) ?: Utils.getSafeFile(document.fileUrl)).toUri()
+        fragment.startActivity(
+            Intent(requireContext(), LanguageSelectedActivity::class.java)
+                .putExtra(LanguageSelectedActivity.EXTRA_INPUT, input.toString())
+        )
     }
 
     private fun confirmDelete(document: ScanFile) {

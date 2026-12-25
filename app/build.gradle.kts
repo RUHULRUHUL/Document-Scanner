@@ -120,6 +120,8 @@ dependencies {
 
     implementation ("com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    // Offline translation of recognized text
+    implementation("com.google.mlkit:translate:17.0.3")
 //    implementation("io.getstream:photoview:1.0.3")
     implementation("io.getstream:photoview-dialog:1.0.3")
     implementation ("com.github.bumptech.glide:glide:5.0.5")

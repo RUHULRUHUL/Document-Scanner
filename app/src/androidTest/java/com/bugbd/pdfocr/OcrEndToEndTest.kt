@@ -132,7 +132,8 @@ class OcrEndToEndTest {
             ocr("bad", listOf(Uri.fromFile(broken)), OcrLanguage.ENGLISH)
             fail("expected failure")
         } catch (e: OcrFailedException) {
-            assertTrue(e.problems.single().contains("damaged"))
+            val reason = androidx.core.content.ContextCompat.getContextForLanguage(context).getString(R.string.error_unreadable)
+            assertTrue(e.problems.single(), e.problems.single().contains(reason))
         }
     }
 

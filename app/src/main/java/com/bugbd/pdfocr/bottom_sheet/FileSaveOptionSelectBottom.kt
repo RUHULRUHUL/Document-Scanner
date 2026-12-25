@@ -4,11 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.core.view.isVisible
 import com.bugbd.pdfocr.R
-import com.bugbd.pdfocr.adapter.PdfOptionsAdapter
-import com.bugbd.pdfocr.databinding.BottomSheetBinding
-import com.bugbd.pdfocr.model.PdfOption
+import com.bugbd.pdfocr.databinding.SheetExportBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
@@ -38,17 +36,15 @@ class FileSaveOptionSelectBottom() : BottomSheetDialogFragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val binding = BottomSheetBinding.inflate(inflater, container, false)
-        val options = buildList {
-            if (hasSearchablePdf) add(PdfOption(SEARCHABLE_PDF, R.drawable.ic_file_open_svg))
-            add(PdfOption(TEXT_PDF, R.drawable.ic_file_open_svg))
-            add(PdfOption(TXT, R.drawable.ic_text_file))
-        }
-        binding.recyclerViewOptions.layoutManager = LinearLayoutManager(context)
-        binding.recyclerViewOptions.adapter = PdfOptionsAdapter(options) { option ->
-            dismiss()
-            onOptionSelected?.invoke(option.title)
-        }
+        val binding = SheetExportBinding.inflate(inflater, container, false)
+        binding.searchable.isVisible = hasSearchablePdf
+        listOf(binding.searchable to SEARCHABLE_PDF, binding.textPdf to TEXT_PDF, binding.txt to TXT)
+            .forEach { (card, option) ->
+                card.setOnClickListener {
+                    dismiss()
+                    onOptionSelected?.invoke(option)
+                }
+            }
         return binding.root
     }
 

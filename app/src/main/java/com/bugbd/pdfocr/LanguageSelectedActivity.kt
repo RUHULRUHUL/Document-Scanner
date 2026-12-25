@@ -63,9 +63,12 @@ class LanguageSelectedActivity : BaseActivity() {
             insets
         }
 
-        savedInstanceState?.getStringArrayList(KEY_LANGUAGES)?.let { names ->
+        val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val remembered = savedInstanceState?.getStringArrayList(KEY_LANGUAGES)
+            ?: preferences.getStringSet(KEY_LANGUAGES, null)?.toList()
+        remembered?.mapNotNull { name -> OcrLanguage.entries.find { it.name == name } }?.takeIf { it.isNotEmpty() }?.let {
             viewModel.selectedLanguages.clear()
-            viewModel.selectedLanguages.addAll(names.map { OcrLanguage.valueOf(it) })
+            viewModel.selectedLanguages.addAll(it)
         }
         binding.languageRV.layoutManager = GridLayoutManager(this, 2)
         binding.languageRV.adapter = LanguageAdapter(viewModel.selectedLanguages)
@@ -77,6 +80,14 @@ class LanguageSelectedActivity : BaseActivity() {
         }
         binding.pickPdf.setOnClickListener { pdfPicker.launch(arrayOf("application/pdf")) }
         binding.cancelOcr.setOnClickListener { viewModel.cancel() }
+
+        // Opened from a saved document: read it directly instead of asking for files again.
+        intent.getStringExtra(EXTRA_INPUT)?.let { input ->
+            binding.sourceTitle.isVisible = false
+            binding.sources.isVisible = false
+            binding.readDocument.isVisible = true
+            binding.readDocument.setOnClickListener { viewModel.start(listOf(Uri.parse(input))) }
+        }
 
         viewModel.state.observe(this, ::render)
     }
@@ -109,7 +120,11 @@ class LanguageSelectedActivity : BaseActivity() {
         binding.root.keepScreenOn = running
 
         when (state) {
-            is OcrState.Running -> showProgress(state.progress)
+            is OcrState.Running -> {
+                getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                    .putStringSet(KEY_LANGUAGES, viewModel.selectedLanguages.map { it.name }.toSet()).apply()
+                showProgress(state.progress)
+            }
             is OcrState.Done -> {
                 viewModel.consume()
                 showResult(state.result)
@@ -157,9 +172,11 @@ class LanguageSelectedActivity : BaseActivity() {
         }
     }
 
-    private companion object {
-        const val KEY_LANGUAGES = "languages"
-        const val MAX_IMAGES = 50
-        const val MAX_SCAN_PAGES = 50
+    companion object {
+        const val EXTRA_INPUT = "input"
+        private const val PREFERENCES = "ocr"
+        private const val KEY_LANGUAGES = "languages"
+        private const val MAX_IMAGES = 50
+        private const val MAX_SCAN_PAGES = 50
     }
 }
