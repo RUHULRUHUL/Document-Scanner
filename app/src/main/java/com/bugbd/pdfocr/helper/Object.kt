@@ -10,6 +10,10 @@ object PdfBitmapCache {
         memoryCache.put(key, bitmap)
     }
 
+    fun remove(key: String) {
+        memoryCache.remove(key)
+    }
+
     fun get(key: String): Bitmap? {
         return memoryCache.get(key)
     }

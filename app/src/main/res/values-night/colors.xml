@@ -5,21 +5,21 @@
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="background">#212124</color>
-    <color name="onBackground">#1B1B1B</color>
-    <color name="textColor">#FFFFFF</color>
+    <color name="background">#0F1417</color>
+    <color name="onBackground">#20282D</color>
+    <color name="textColor">#ECF1F3</color>
     <color name="widgetSelected">#FFFFFF</color>
-    <color name="cardBackground">#4E4E4E</color>
-    <color name="historyItemBackground">#4E4E4E</color>
+    <color name="cardBackground">#20282D</color>
+    <color name="historyItemBackground">#181F23</color>
     <color name="item_selected_stroke">#03f7fa</color>
     <color name="historyItemIconBg">#2B2A2A</color>
-    <color name="topBar">#121212</color>
+    <color name="topBar">#0F1417</color>
     <color name="errorColor">#F44336</color>
-    <color name="hintColor">#EAEAEA</color>
+    <color name="hintColor">#A3B0B8</color>
     <color name="gray">#CBCBCB</color>
     <color name="editTextStrokeColor">#F3F3F3</color>
-    <color name="topBottomColor">#191919</color>
-    <color name="bottom_sheet_dialog">#393939</color>
+    <color name="topBottomColor">#0F1417</color>
+    <color name="bottom_sheet_dialog">#1C2428</color>
 
 
 
@@ -37,5 +37,5 @@
     <color name="accent_orange_container">#763300</color>
     <color name="on_accent">#00201F</color>
     <color name="on_accent_container">#EAF6F8</color>
-    <color name="outline">#5A5A5F</color>
+    <color name="outline">#2A343A</color>
 </resources>

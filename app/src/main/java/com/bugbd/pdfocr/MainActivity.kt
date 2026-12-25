@@ -10,6 +10,8 @@ import androidx.core.view.isVisible
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.NavigationUI
 import com.bugbd.pdfocr.databinding.ActivityMainBinding
+import com.bugbd.pdfocr.editor.Project
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.bugbd.pdfocr.ext.setDarkLightThem
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
@@ -42,6 +44,19 @@ class MainActivity : BaseActivity() {
         binding.scanButton.setOnClickListener { actions.scanPdf() }
         setDarkLightThem(PreferenceManager(this).get("them", "", String::class))
         binding.adView.loadAd(AdRequest.Builder().build())
+        if (savedInstanceState == null) offerUnsavedScan()
+    }
+
+    /** A scan that was closed before saving is still on disk. */
+    private fun offerUnsavedScan() {
+        val draft = Project.unsaved(this) ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.unsaved_scan_title)
+            .setMessage(getString(R.string.page_count, draft.pages.size))
+            .setPositiveButton(R.string.open) { _, _ -> actions.edit(draft) }
+            .setNegativeButton(R.string.discard) { _, _ -> draft.delete() }
+            .setNeutralButton(R.string.not_now, null)
+            .show()
     }
 
     /** Switches tabs the same way a tap on the bar does. */

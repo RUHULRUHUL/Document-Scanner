@@ -49,7 +49,7 @@ class ToolsFragment : Fragment() {
             found.groupBy { it.group }.forEach { (group, items) ->
                 views.groups.addView(TextView(requireContext()).apply {
                     setText(group)
-                    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_App_Title)
+                    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_App_Section)
                     val space = resources.getDimensionPixelSize(R.dimen.spacing_s)
                     setPadding(space, space * 2, space, space / 2)
                     androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)

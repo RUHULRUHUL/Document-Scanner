@@ -47,11 +47,11 @@ class HomeFragment : Fragment() {
             }
         )
         views.quickActions.apply {
-            addCard(R.drawable.pdf, getString(R.string.tool_scan_pdf), actions::scanPdf)
             addCard(R.drawable.outline_create_new_folder_24, getString(R.string.tool_import)) { actions.importFiles() }
             addCard(R.drawable.ic_ocr_file, getString(R.string.tool_ocr), actions::readText)
             addCard(R.drawable.baseline_qr_code_2_24, getString(R.string.tool_qr_scan), actions::scanQr)
         }
+        views.scanCard.setOnClickListener { actions.scanPdf() }
         views.seeAll.setOnClickListener { main.openDocuments(null) }
         views.emptyState.action.setOnClickListener { actions.scanPdf() }
 

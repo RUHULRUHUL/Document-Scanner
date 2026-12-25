@@ -726,9 +726,7 @@ class Utils {
             val alertDialog = alertDialogBuilder.create()
             alertDialog.show()
             alertDialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(context, R.color.black))
             alertDialog.getButton(DialogInterface.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(context, R.color.black))
 
         }
 
@@ -773,9 +771,7 @@ class Utils {
             val alertDialog = alertDialogBuilder.create()
             alertDialog.show()
             alertDialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(context, R.color.black))
             alertDialog.getButton(DialogInterface.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(context, R.color.black))
 
         }*/
 
@@ -798,9 +794,7 @@ class Utils {
              val alertDialog = alertDialogBuilder.create()
              alertDialog.show()
              alertDialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                 .setTextColor(ContextCompat.getColor(context, R.color.black))
              alertDialog.getButton(DialogInterface.BUTTON_NEGATIVE)
-                 .setTextColor(ContextCompat.getColor(context, R.color.black))
 
          }*/
 
@@ -967,9 +961,7 @@ class Utils {
             val alertDialog = alertDialogBuilder.create()
             alertDialog.show()
             alertDialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(context, R.color.black))
             alertDialog.getButton(DialogInterface.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(context, R.color.black))
         }*/
 
         private fun uriToFileName(context: Context, uri: Uri): String? {

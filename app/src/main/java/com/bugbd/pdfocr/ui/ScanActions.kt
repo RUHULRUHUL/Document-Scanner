@@ -7,12 +7,15 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.bugbd.pdfocr.LanguageSelectedActivity
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.ScanDetailsActivity
+import com.bugbd.pdfocr.editor.EditorActivity
+import com.bugbd.pdfocr.editor.MAX_PAGES_PER_SCAN
+import com.bugbd.pdfocr.editor.Project
+import com.bugbd.pdfocr.editor.launchPageScanner
 import com.bugbd.pdfocr.helper.Constants
 import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.helper.Utils
@@ -26,8 +29,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -41,12 +42,28 @@ import kotlinx.coroutines.withContext
 class ScanActions(private val activity: ComponentActivity, private val onBusy: (Boolean) -> Unit) {
     private val dao by lazy { ScannerDB.getInstance(activity).scannerDao() }
 
-    private val pdfLauncher = activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+    // A new scan opens in the editor before it is saved.
+    private val scanLauncher = activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         if (it.resultCode != Activity.RESULT_OK) return@registerForActivityResult
-        val pdf = GmsDocumentScanningResult.fromActivityResultIntent(it.data)?.pdf ?: return@registerForActivityResult
-        store(listOf(pdf.uri to "PDF_${System.currentTimeMillis()}.pdf"), R.string.history_scanned_pdf) { file ->
-            Utils.savePdfToGallery(activity, file)
+        val pages = GmsDocumentScanningResult.fromActivityResultIntent(it.data)?.pages ?: return@registerForActivityResult
+        val context = activity.applicationContext
+        activity.lifecycleScope.launch {
+            onBusy(true)
+            val project = withContext(Dispatchers.IO) {
+                runCatching {
+                    Project.newDraft(context).also { draft ->
+                        pages.forEach { page -> draft.pages.add(draft.copyScan(context, page.imageUri)) }
+                        draft.persist()
+                    }
+                }.getOrNull()
+            }
+            onBusy(false)
+            if (project == null) toast(R.string.save_failed) else edit(project)
         }
+    }
+
+    private val editorLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) offerNotifications()
     }
 
     private val imageLauncher = activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
@@ -66,9 +83,11 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
     private val notificationPermission =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    fun scanPdf() = startScanner(GmsDocumentScannerOptions.RESULT_FORMAT_PDF, null)
+    fun scanPdf() = activity.launchPageScanner(scanLauncher, MAX_PAGES_PER_SCAN)
 
-    fun captureImage() = startScanner(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG, 10)
+    fun captureImage() = activity.launchPageScanner(imageLauncher, 10)
+
+    fun edit(project: Project) = editorLauncher.launch(EditorActivity.intent(activity, project))
 
     fun importFiles() = importLauncher.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
 
@@ -92,20 +111,6 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
                 }
             }
             .addOnFailureListener { toast(R.string.scanner_unavailable) }
-    }
-
-    private fun startScanner(format: Int, pageLimit: Int?) {
-        val options = GmsDocumentScannerOptions.Builder()
-            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-            .setResultFormats(format)
-            .setGalleryImportAllowed(true)
-        pageLimit?.let { options.setPageLimit(it) }
-        val launcher = if (format == GmsDocumentScannerOptions.RESULT_FORMAT_PDF) pdfLauncher else imageLauncher
-        onBusy(true)
-        GmsDocumentScanning.getClient(options.build()).getStartScanIntent(activity)
-            .addOnSuccessListener { launcher.launch(IntentSenderRequest.Builder(it).build()) }
-            .addOnFailureListener { toast(R.string.scanner_unavailable) }
-            .addOnCompleteListener { onBusy(false) }
     }
 
     private fun importName(uri: Uri): String {

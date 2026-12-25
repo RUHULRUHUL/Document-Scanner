@@ -6,7 +6,9 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
+import com.bugbd.pdfocr.editor.Project
 import com.bugbd.pdfocr.ScanDetailsActivity
 import com.bugbd.pdfocr.bottom_sheet.BottomSheetForImage
 import com.bugbd.pdfocr.bottom_sheet.MyBottomSheetFragment
@@ -56,11 +58,16 @@ class DocumentActions(private val fragment: Fragment) {
                         R.string.option_rename -> renamePdf(it)
 
                         R.string.option_edit -> {
-                            if (isTextFile(it)) editTextFile(it)
-                            else openPdfInEditor(requireContext(), it.fileUrl.toUri())
+                            // Scans made here keep their pages and open in our editor.
+                            val project = Project.of(requireContext(), it.id)
+                            when {
+                                project != null -> (fragment.requireActivity() as MainActivity).actions.edit(project)
+                                isTextFile(it) -> editTextFile(it)
+                                else -> openPdfInEditor(requireContext(), it.fileUrl.toUri())
+                            }
                         }
 
-                        R.string.option_view -> browsePdfFile(it)
+                        R.string.option_view -> view(it)
 
                         R.string.share -> Utils.shareFile(requireContext(), it.fileName, it.fileUrl)
 
@@ -82,7 +89,10 @@ class DocumentActions(private val fragment: Fragment) {
             .setPositiveButton(R.string.delete) { _, _ ->
                 val context = requireContext().applicationContext
                 viewLifecycleOwner.lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { DocumentStore.delete(context, document.fileUrl) }
+                    withContext(Dispatchers.IO) {
+                        DocumentStore.delete(context, document.fileUrl)
+                        Project.delete(context, document.id)
+                    }
                     dao.deleteFile(document)
                     Utils.showToast(requireContext(), getString(R.string.deleted, document.fileName))
                 }
@@ -108,7 +118,7 @@ class DocumentActions(private val fragment: Fragment) {
             when {
                 text == null -> Utils.showToast(requireContext(), getString(R.string.file_unreadable))
                 // Too large to hand to another screen safely.
-                text.length > MAX_EDITABLE_CHARS -> browsePdfFile(file)
+                text.length > MAX_EDITABLE_CHARS -> view(file)
                 else -> fragment.startActivity(
                     Intent(requireContext(), ScanDetailsActivity::class.java)
                         .putExtra(ScanDetailsActivity.EXTRA_TEXT, text)
@@ -117,7 +127,16 @@ class DocumentActions(private val fragment: Fragment) {
         }
     }
 
-    private fun browsePdfFile(file: ScanFile) {
+    /** Opens the newest document of this name, as listed in the scan history. */
+    fun viewByName(name: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val file = dao.allScanFiles().filter { it.fileName == name }.maxByOrNull { it.time }
+            if (file == null) Utils.showToast(requireContext(), getString(R.string.document_gone))
+            else view(file)
+        }
+    }
+
+    fun view(file: ScanFile) {
         val intent = Intent(Intent.ACTION_VIEW)
         val uri = if (file.fileUrl.startsWith("content://")) {
             file.fileUrl.toUri()

@@ -6,7 +6,7 @@
     <dimen name="spacing_m">12dp</dimen>
     <dimen name="spacing_l">16dp</dimen>
     <dimen name="spacing_xl">24dp</dimen>
-    <dimen name="corner_card">12dp</dimen>
+    <dimen name="corner_card">16dp</dimen>
     <dimen name="corner_button">24dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="touch_target">48dp</dimen>
@@ -39,5 +39,60 @@
     </style>
     <style name="ThemeOverlay.App.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurfaceContainerHigh">@color/bottom_sheet_dialog</item>
+    </style>
+
+    <style name="TextAppearance.App.Screen" parent="TextAppearance.App.Title">
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="TextAppearance.App.Section" parent="TextAppearance.App.Body">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- A tappable line inside a grouped card -->
+    <style name="Widget.App.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/spacing_l</item>
+        <item name="android:paddingEnd">@dimen/spacing_l</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Widget.App.Row.Icon" parent="">
+        <item name="android:layout_width">@dimen/icon_size</item>
+        <item name="android:layout_height">@dimen/icon_size</item>
+        <item name="android:layout_marginEnd">@dimen/spacing_l</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="Widget.App.Row.Text" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.Body</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Widget.App.Divider" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginStart">56dp</item>
+        <item name="android:background">@color/outline</item>
+    </style>
+
+    <!-- Icon above a short label, for editing toolbars -->
+    <style name="Widget.App.ToolButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">76dp</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">@dimen/spacing_s</item>
+        <item name="android:paddingEnd">@dimen/spacing_s</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/tool_content</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">2dp</item>
+        <item name="iconTint">@color/tool_content</item>
+        <item name="cornerRadius">12dp</item>
     </style>
 </resources>

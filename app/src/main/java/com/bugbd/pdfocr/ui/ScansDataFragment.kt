@@ -38,7 +38,7 @@ class ScansDataFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = QRScanAdapter(requireContext())
+        adapter = QRScanAdapter(requireContext(), DocumentActions(this)::viewByName)
         binding.pdfRV.layoutManager = LinearLayoutManager(requireContext())
         binding.pdfRV.setHasFixedSize(true)
         binding.pdfRV.adapter = adapter

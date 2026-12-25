@@ -41,8 +41,8 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="7dp"
-        android:background="@drawable/bottom_shadow"
+        android:layout_height="1dp"
+        android:background="@color/outline"
         app:layout_constraintBottom_toTopOf="@+id/bottomNavigation"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -51,7 +51,7 @@
         android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bottom_nav_gradient"
+        android:background="@color/historyItemBackground"
         app:itemActiveIndicatorStyle="@style/NavigationItemNoRipple"
         app:itemBackground="@drawable/background_ripple_removed"
         app:itemIconTint="@color/menu_selected_color"

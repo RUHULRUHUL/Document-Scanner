@@ -9,7 +9,10 @@ import com.bugbd.pdfocr.model.ScanHistory
 interface ScannerDao {
     //scan file
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertScanFile(scanFile: ScanFile)
+    suspend fun insertScanFile(scanFile: ScanFile): Long
+
+    @Query("SELECT * FROM ScanFile WHERE id = :id")
+    suspend fun scanFile(id: Int): ScanFile?
 
     @Update
     suspend fun updateScanFile(scanFile: ScanFile)

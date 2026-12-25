@@ -25,6 +25,12 @@
             android:name=".MainActivity"
             android:exported="false" />
         <activity
+            android:name=".editor.EditorActivity"
+            android:exported="false" />
+        <activity
+            android:name=".editor.PageActivity"
+            android:exported="false" />
+        <activity
             android:name=".ScanDetailsActivity"
             android:exported="false" />
         <activity

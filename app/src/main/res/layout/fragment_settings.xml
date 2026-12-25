@@ -1,270 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:background="@color/background"
-    android:layout_height="match_parent">
+    android:orientation="vertical">
 
     <include
         android:id="@+id/appbar"
-        layout="@layout/appbar_layout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        layout="@layout/appbar_layout" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/appbar"
-        android:layout_height="0dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="16dp">
+            android:paddingBottom="40dp">
 
-            <include
-                android:id="@+id/themeRow"
-                layout="@layout/setting_choice_row" />
-
-<include
-                android:id="@+id/accentRow"
-                layout="@layout/setting_choice_row" />
-
-<include
-                android:id="@+id/languageRow"
-                layout="@layout/setting_choice_row" />
-
-
-            <!-- Info Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_xl"
+                android:layout_marginTop="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_s"
+                android:accessibilityHeading="true"
+                android:text="@string/section_appearance"
+                android:textAppearance="@style/TextAppearance.App.Caption"
+                android:textStyle="bold" />
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginTop="8dp"
-                app:cardBackgroundColor="@color/historyItemBackground"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/outline"
-                app:strokeWidth="1dp">
+                android:layout_marginHorizontal="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- App Name -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_app_name"
-                            app:tint="@color/textColor" />
-
-                        <TextView
-                            android:id="@+id/appNameText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:textColor="@color/textColor"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            tools:text="App Name: Document scanner" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/outline" />
-
-                    <!-- App Version -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_version_svg"
-                            app:tint="@color/textColor" />
-
-                        <TextView
-                            android:id="@+id/appVersionText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:textColor="@color/textColor"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            tools:text="Version: v1.0.0" />
-                    </LinearLayout>
+                    <include android:id="@+id/themeRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" android:layout_marginStart="@dimen/spacing_l" />
+                    <include android:id="@+id/accentRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" android:layout_marginStart="@dimen/spacing_l" />
+                    <include android:id="@+id/languageRow" layout="@layout/setting_choice_row" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Actions Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_xl"
+                android:layout_marginTop="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_s"
+                android:accessibilityHeading="true"
+                android:text="@string/section_about"
+                android:textAppearance="@style/TextAppearance.App.Caption"
+                android:textStyle="bold" />
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginTop="8dp"
-                app:cardBackgroundColor="@color/historyItemBackground"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/outline"
-                app:strokeWidth="1dp">
+                android:layout_marginHorizontal="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Privacy Policy -->
-                    <LinearLayout
-                        android:id="@+id/privacyPolicy"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/outline_add_link_24"
-                            app:tint="@color/textColor" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:text="@string/privacy_policy"
-                            android:textColor="@color/textColor"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                    <LinearLayout android:id="@+id/privacyPolicy" style="@style/Widget.App.Row">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/outline_add_link_24" app:tint="@color/textColor" />
+                        <TextView style="@style/Widget.App.Row.Text" android:text="@string/privacy_policy" />
                     </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/outline" />
-
-                    <!-- Share App -->
-                    <LinearLayout
-                        android:id="@+id/shareApp"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_share_svg"
-                            app:tint="@color/textColor" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:text="@string/share_app"
-                            android:textColor="@color/textColor"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                    <View style="@style/Widget.App.Divider" />
+                    <LinearLayout android:id="@+id/shareApp" style="@style/Widget.App.Row">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_share_svg" app:tint="@color/textColor" />
+                        <TextView style="@style/Widget.App.Row.Text" android:text="@string/share_app" />
                     </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/outline" />
-
-                    <!-- Rate & Review -->
-                    <LinearLayout
-                        android:id="@+id/rateApp"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_review"
-                            app:tint="@color/textColor" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:text="@string/rate_amp_review"
-                            android:textColor="@color/textColor"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                    <View style="@style/Widget.App.Divider" />
+                    <LinearLayout android:id="@+id/rateApp" style="@style/Widget.App.Row">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_review" app:tint="@color/textColor" />
+                        <TextView style="@style/Widget.App.Row.Text" android:text="@string/rate_amp_review" />
+                    </LinearLayout>
+                    <View style="@style/Widget.App.Divider" />
+                    <LinearLayout style="@style/Widget.App.Row" android:background="@null">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_app_name" app:tint="@color/textColor" />
+                        <TextView android:id="@+id/appNameText" style="@style/Widget.App.Row.Text" />
+                    </LinearLayout>
+                    <View style="@style/Widget.App.Divider" />
+                    <LinearLayout style="@style/Widget.App.Row" android:background="@null">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_version_svg" app:tint="@color/textColor" />
+                        <TextView android:id="@+id/appVersionText" style="@style/Widget.App.Row.Text" />
                     </LinearLayout>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Danger Zone -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_xl"
+                android:layout_marginTop="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_s"
+                android:accessibilityHeading="true"
+                android:text="@string/section_data"
+                android:textAppearance="@style/TextAppearance.App.Caption"
+                android:textStyle="bold" />
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginTop="8dp"
-                app:cardBackgroundColor="@color/historyItemBackground"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/outline"
-                app:strokeWidth="1dp">
+                android:layout_marginHorizontal="@dimen/spacing_m">
 
                 <LinearLayout
-                    android:id="@+id/deleteLayout"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_c"
-                        app:tint="@color/errorColor" />
+                    <LinearLayout android:id="@+id/deleteLayout" style="@style/Widget.App.Row">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_c" app:tint="@color/errorColor" />
+                        <TextView style="@style/Widget.App.Row.Text" android:text="@string/clear_data" android:textColor="@color/errorColor" />
+                    </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/clear_data"
-                        android:textColor="@color/errorColor"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
         </LinearLayout>
-
-
     </androidx.core.widget.NestedScrollView>
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

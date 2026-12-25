@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.bugbd.pdfocr.R
+import com.bugbd.pdfocr.editor.Project
 import com.bugbd.pdfocr.databinding.FragmentSettingsBinding
 import com.bugbd.pdfocr.ext.setDarkLightThem
 import com.bugbd.pdfocr.local_bd.PreferenceManager
@@ -108,6 +109,7 @@ class SettingsFragment : Fragment() {
                         withContext(Dispatchers.IO) {
                             scannerDB.clearAllTables()
                             DocumentStore.folder(context).deleteRecursively()
+                            Project.root(context).deleteRecursively()
                         }
                         Toast.makeText(context, R.string.data_cleared, Toast.LENGTH_SHORT).show()
                     }

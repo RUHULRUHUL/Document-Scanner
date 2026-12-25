@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/spacing_xs">
+
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/baseline_arrow_back_24"
+            app:tint="@color/textColor" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingHorizontal="@dimen/spacing_s"
+            android:textAppearance="@style/TextAppearance.App.Title" />
+
+        <ImageButton
+            android:id="@+id/previous"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/previous_page"
+            android:src="@drawable/baseline_arrow_back_24"
+            app:tint="@color/textColor" />
+
+        <ImageButton
+            android:id="@+id/next"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/next_page"
+            android:src="@drawable/ic_next"
+            app:tint="@color/textColor" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/cardBackground">
+
+        <ImageView
+            android:id="@+id/preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/page_preview"
+            android:padding="@dimen/spacing_s"
+            android:scaleType="fitCenter" />
+
+        <com.bugbd.pdfocr.editor.CropView
+            android:id="@+id/cropView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/crop"
+            android:visibility="gone" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/busy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/adjustPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/spacing_l">
+
+                <TextView
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/brightness"
+                    android:text="@string/brightness"
+                    android:textAppearance="@style/TextAppearance.App.Caption" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/brightness"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:valueFrom="-100"
+                    android:valueTo="100"
+                    android:contentDescription="@string/brightness" />
+            </LinearLayout>
+
+            <LinearLayout
+                
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/spacing_l">
+
+                <TextView
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/contrast"
+                    android:text="@string/contrast"
+                    android:textAppearance="@style/TextAppearance.App.Caption" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/contrast"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:valueFrom="-80"
+                    android:valueTo="80"
+                    android:contentDescription="@string/contrast" />
+            </LinearLayout>
+
+            <LinearLayout
+                
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/spacing_l">
+
+                <TextView
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/sharpness"
+                    android:text="@string/sharpness"
+                    android:textAppearance="@style/TextAppearance.App.Caption" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sharpness"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:valueFrom="0"
+                    android:valueTo="100"
+                    android:contentDescription="@string/sharpness" />
+            </LinearLayout>
+
+            <LinearLayout
+                
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/spacing_l">
+
+                <TextView
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/noise"
+                    android:text="@string/noise"
+                    android:textAppearance="@style/TextAppearance.App.Caption" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/noise"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:valueFrom="0"
+                    android:valueTo="100"
+                    android:contentDescription="@string/noise" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+                android:id="@+id/strengthRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/spacing_l">
+
+                <TextView
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/strength"
+                    android:text="@string/strength"
+                    android:textAppearance="@style/TextAppearance.App.Caption" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/strength"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:valueFrom="0"
+                    android:valueTo="100"
+                    android:contentDescription="@string/strength" />
+            </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/spacing_m"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/filters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
+        </HorizontalScrollView>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/spacing_s">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/rotate"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/rotate"
+                    app:icon="@drawable/ic_rotate" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/crop"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/crop"
+                    app:icon="@drawable/ic_crop" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/adjust"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/adjust"
+                    app:icon="@drawable/ic_tune" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retake"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/retake"
+                    app:icon="@drawable/baseline_camera_24" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/replace"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/replace"
+                    app:icon="@drawable/ic_image_gallary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/applyAll"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/apply_to_all"
+                    app:icon="@drawable/ic_copy" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/delete"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/delete"
+                    app:icon="@drawable/ic_delete" android:textColor="@color/tool_content_danger" app:iconTint="@color/tool_content_danger" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/cropPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/spacing_s">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cropCancel"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/cancel"
+                    app:icon="@drawable/baseline_close_24" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cropReset"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/reset"
+                    app:icon="@drawable/ic_rotate_left" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cropAll"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/apply_to_all"
+                    app:icon="@drawable/ic_copy" />
+
+                <com.google.android.material.button.MaterialButton
+                android:id="@+id/cropDone"
+                style="@style/Widget.Material3.Button.UnelevatedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/touch_target"
+                android:text="@string/done" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+</LinearLayout>

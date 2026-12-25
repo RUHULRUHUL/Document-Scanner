@@ -1,0 +1,215 @@
+package com.bugbd.pdfocr.editor
+
+/**
+ * Image processing on plain ARGB pixel arrays, so it can be tested without a device. Every function
+ * returns opaque pixels. Sizes that matter visually scale with the image, so that the small preview
+ * looks like the full size page.
+ */
+object Filters {
+    private fun r(p: Int) = p shr 16 and 0xFF
+    private fun g(p: Int) = p shr 8 and 0xFF
+    private fun b(p: Int) = p and 0xFF
+    private fun lum(p: Int) = (r(p) * 77 + g(p) * 150 + b(p) * 29) shr 8
+    private fun rgb(r: Int, g: Int, b: Int) =
+        (0xFF shl 24) or (r.coerceIn(0, 255) shl 16) or (g.coerceIn(0, 255) shl 8) or b.coerceIn(0, 255)
+
+    /** Applies everything [edit] asks for, in place, except crop and rotation. */
+    fun apply(pixels: IntArray, width: Int, height: Int, edit: PageEdit) {
+        if (edit.noise > 0) denoise(pixels, width, height, edit.noise)
+        if (edit.filter != Filter.ORIGINAL && edit.strength > 0) {
+            val before = if (edit.strength < 100) pixels.copyOf() else null
+            filter(pixels, width, height, edit.filter)
+            if (before != null) blend(pixels, before, edit.strength)
+        }
+        if (edit.brightness != 0 || edit.contrast != 0) {
+            val factor = (100 + edit.contrast) / 100f
+            val table = IntArray(256) { ((it - 128) * factor + 128 + edit.brightness * 1.28f).toInt() }
+            map(pixels, table)
+        }
+        if (edit.sharpness > 0) sharpen(pixels, width, height, edit.sharpness)
+    }
+
+    private fun filter(pixels: IntArray, width: Int, height: Int, filter: Filter) {
+        when (filter) {
+            Filter.ORIGINAL -> Unit
+            Filter.AUTO -> autoLevels(pixels)
+            Filter.MAGIC -> magic(pixels, width, height)
+            Filter.BW -> blackAndWhite(pixels, width, height)
+            Filter.GRAY -> for (i in pixels.indices) lum(pixels[i]).let { pixels[i] = rgb(it, it, it) }
+            Filter.LIGHTEN -> gamma(pixels, 0.65)
+            Filter.DARKEN -> gamma(pixels, 1.6)
+            Filter.CONTRAST -> map(pixels, IntArray(256) { ((it - 128) * 1.6f + 128).toInt() })
+            Filter.CLARITY -> clarity(pixels, width, height)
+        }
+    }
+
+    private fun map(pixels: IntArray, table: IntArray) {
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            pixels[i] = rgb(table[r(p)], table[g(p)], table[b(p)])
+        }
+    }
+
+    private fun gamma(pixels: IntArray, gamma: Double) =
+        map(pixels, IntArray(256) { (Math.pow(it / 255.0, gamma) * 255).toInt() })
+
+    private fun blend(pixels: IntArray, before: IntArray, strength: Int) {
+        for (i in pixels.indices) {
+            val a = before[i]
+            val f = pixels[i]
+            pixels[i] = rgb(
+                r(a) + (r(f) - r(a)) * strength / 100,
+                g(a) + (g(f) - g(a)) * strength / 100,
+                b(a) + (b(f) - b(a)) * strength / 100
+            )
+        }
+    }
+
+    /** Stretches the 1st to 99th percentile of brightness over the whole range. */
+    private fun autoLevels(pixels: IntArray) {
+        val histogram = IntArray(256)
+        for (p in pixels) histogram[lum(p)]++
+        fun percentile(share: Float): Int {
+            var seen = 0
+            for (level in 0..255) {
+                seen += histogram[level]
+                if (seen > pixels.size * share) return level
+            }
+            return 255
+        }
+        val low = percentile(0.01f)
+        val high = percentile(0.99f)
+        if (high - low < 16) return
+        map(pixels, IntArray(256) { (it - low) * 255 / (high - low) })
+    }
+
+    /** Evens out shadows by dividing by the paper brightness around each pixel, then lifts colour. */
+    private fun magic(pixels: IntArray, width: Int, height: Int) {
+        val block = (maxOf(width, height) / 40).coerceAtLeast(8)
+        val columns = (width + block - 1) / block
+        val rows = (height + block - 1) / block
+        val paper = IntArray(columns * rows)
+        for (y in 0 until height) for (x in 0 until width) {
+            val cell = (y / block) * columns + x / block
+            val value = lum(pixels[y * width + x])
+            if (value > paper[cell]) paper[cell] = value
+        }
+        for (y in 0 until height) {
+            val gy = (y.toFloat() / block - 0.5f).coerceIn(0f, rows - 1f)
+            val y0 = gy.toInt()
+            val y1 = minOf(y0 + 1, rows - 1)
+            val wy = gy - y0
+            for (x in 0 until width) {
+                val gx = (x.toFloat() / block - 0.5f).coerceIn(0f, columns - 1f)
+                val x0 = gx.toInt()
+                val x1 = minOf(x0 + 1, columns - 1)
+                val wx = gx - x0
+                val top = paper[y0 * columns + x0] * (1 - wx) + paper[y0 * columns + x1] * wx
+                val bottom = paper[y1 * columns + x0] * (1 - wx) + paper[y1 * columns + x1] * wx
+                // A very dark neighbourhood is a picture, not shaded paper: brighten it only a little.
+                val gain = 245f / (top * (1 - wy) + bottom * wy).coerceAtLeast(96f)
+                val i = y * width + x
+                val p = pixels[i]
+                val red = r(p) * gain
+                val green = g(p) * gain
+                val blue = b(p) * gain
+                val grey = (red * 77 + green * 150 + blue * 29) / 256
+                pixels[i] = rgb(
+                    (grey + (red - grey) * 1.25f).toInt(),
+                    (grey + (green - grey) * 1.25f).toInt(),
+                    (grey + (blue - grey) * 1.25f).toInt()
+                )
+            }
+        }
+    }
+
+    /** Running sums of brightness, so the average of any rectangle costs four lookups. */
+    private fun sums(pixels: IntArray, width: Int, height: Int): LongArray {
+        val table = LongArray((width + 1) * (height + 1))
+        for (y in 0 until height) {
+            var row = 0L
+            for (x in 0 until width) {
+                row += lum(pixels[y * width + x])
+                table[(y + 1) * (width + 1) + x + 1] = table[y * (width + 1) + x + 1] + row
+            }
+        }
+        return table
+    }
+
+    private inline fun forEachAverage(
+        pixels: IntArray, width: Int, height: Int, radius: Int, use: (index: Int, average: Int) -> Unit
+    ) {
+        val table = sums(pixels, width, height)
+        val stride = width + 1
+        for (y in 0 until height) {
+            val top = maxOf(y - radius, 0)
+            val bottom = minOf(y + radius + 1, height)
+            for (x in 0 until width) {
+                val left = maxOf(x - radius, 0)
+                val right = minOf(x + radius + 1, width)
+                val sum = table[bottom * stride + right] - table[top * stride + right] -
+                    table[bottom * stride + left] + table[top * stride + left]
+                use(y * width + x, (sum / ((bottom - top) * (right - left))).toInt())
+            }
+        }
+    }
+
+    /** Compares each pixel with its surroundings, so a shadow does not turn half the page black. */
+    private fun blackAndWhite(pixels: IntArray, width: Int, height: Int) {
+        forEachAverage(pixels, width, height, (width / 32).coerceAtLeast(4)) { i, average ->
+            val value = lum(pixels[i])
+            pixels[i] = if (value < average * 0.88f || value < 60) rgb(0, 0, 0) else rgb(255, 255, 255)
+        }
+    }
+
+    private fun clarity(pixels: IntArray, width: Int, height: Int) {
+        forEachAverage(pixels, width, height, (width / 100).coerceAtLeast(2)) { i, average ->
+            val p = pixels[i]
+            val boost = ((lum(p) - average) * 0.8f).toInt()
+            pixels[i] = rgb(r(p) + boost, g(p) + boost, b(p) + boost)
+        }
+    }
+
+    private fun sharpen(pixels: IntArray, width: Int, height: Int, amount: Int) {
+        val source = pixels.copyOf()
+        val strength = amount / 100f
+        for (y in 1 until height - 1) for (x in 1 until width - 1) {
+            val i = y * width + x
+            val p = source[i]
+            val up = source[i - width]
+            val down = source[i + width]
+            val left = source[i - 1]
+            val right = source[i + 1]
+            fun edge(c: (Int) -> Int) = c(p) + ((c(p) * 4 - c(up) - c(down) - c(left) - c(right)) * strength).toInt()
+            pixels[i] = rgb(edge(::r), edge(::g), edge(::b))
+        }
+    }
+
+    /** Median of each 3x3 neighbourhood, chosen by brightness: removes specks but keeps edges. */
+    private fun denoise(pixels: IntArray, width: Int, height: Int, amount: Int) {
+        val source = pixels.copyOf()
+        val keys = IntArray(9)
+        for (y in 1 until height - 1) for (x in 1 until width - 1) {
+            val i = y * width + x
+            var n = 0
+            for (dy in -1..1) for (dx in -1..1) {
+                val key = lum(source[i + dy * width + dx]) * 16 + n
+                var at = n
+                while (at > 0 && keys[at - 1] > key) {
+                    keys[at] = keys[at - 1]
+                    at--
+                }
+                keys[at] = key
+                n++
+            }
+            val chosen = keys[4] % 16
+            val median = source[i + (chosen / 3 - 1) * width + (chosen % 3 - 1)]
+            val p = source[i]
+            pixels[i] = rgb(
+                r(p) + (r(median) - r(p)) * amount / 100,
+                g(p) + (g(median) - g(p)) * amount / 100,
+                b(p) + (b(median) - b(p)) * amount / 100
+            )
+        }
+    }
+}
