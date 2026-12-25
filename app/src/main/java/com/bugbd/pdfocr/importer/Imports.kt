@@ -146,7 +146,7 @@ object Imports {
         val pages = try {
             pages(file, kind)
         } catch (e: SecurityException) {
-            return refuse(ImportStatus.PROTECTED, file.length())
+            return Candidate(safeName(shown, kind), file.length(), ImportStatus.PROTECTED, kind, file, 0)
         } catch (e: Exception) {
             0
         }

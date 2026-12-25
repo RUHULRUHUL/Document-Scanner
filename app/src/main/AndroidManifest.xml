@@ -72,6 +72,13 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".pdf.PdfViewerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".pdf.PageOrganizerActivity"
+            android:exported="false" />
+        <activity
             android:name=".importer.BrowseActivity"
             android:exported="false" />
         <activity

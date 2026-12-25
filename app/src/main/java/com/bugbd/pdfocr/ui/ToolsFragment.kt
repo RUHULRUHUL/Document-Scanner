@@ -15,6 +15,7 @@ import androidx.navigation.ui.NavigationUI
 import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.FragmentToolsBinding
+import com.bugbd.pdfocr.pdf.PdfAction
 import com.bugbd.pdfocr.smart.SmartMode
 
 /** Every tool that works today, grouped and searchable. Unfinished ones are not listed. */
@@ -45,7 +46,9 @@ class ToolsFragment : Fragment() {
             },
         )
 
-        val tools = basics.filter { it.group == R.string.group_scan } + smart + basics.filter { it.group != R.string.group_scan }
+        val pdf = PdfAction.entries.map { Tool(R.string.pdf_tools, it.icon, it.label) { main.pdfTools.start(it) } }
+        val tools = basics.filter { it.group == R.string.group_scan } + smart + pdf +
+            basics.filter { it.group != R.string.group_scan }
 
         fun show(query: String) {
             views.groups.removeAllViews()

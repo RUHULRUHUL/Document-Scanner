@@ -164,3 +164,9 @@
 ############################################################
 
 -dontwarn okio.**
+
+# PdfBox picks its password handlers and ciphers by name at run time.
+-keep class com.tom_roush.pdfbox.pdmodel.encryption.** { *; }
+-keep class org.bouncycastle.jcajce.provider.** { *; }
+-dontwarn com.gemalto.jp2.**
+-dontwarn org.bouncycastle.**

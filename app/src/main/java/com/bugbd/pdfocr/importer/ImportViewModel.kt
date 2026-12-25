@@ -50,7 +50,7 @@ class ImportViewModel(application: Application) : AndroidViewModel(application) 
                 state.value = now.copy(
                     candidates = now.candidates + candidate,
                     // A second copy is added only when asked for.
-                    chosen = if (candidate.status == ImportStatus.READY) now.chosen + index else now.chosen
+                    chosen = if (candidate.status == ImportStatus.READY || candidate.status == ImportStatus.PROTECTED) now.chosen + index else now.chosen
                 )
             }
             state.value = state.value!!.copy(progress = null)

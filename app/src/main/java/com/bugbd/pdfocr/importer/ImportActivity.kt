@@ -160,7 +160,7 @@ class ImportActivity : BaseActivity() {
         ).joinToString(" · ")
         ImportStatus.DUPLICATE -> getString(R.string.import_duplicate)
         ImportStatus.DAMAGED -> getString(R.string.import_damaged)
-        ImportStatus.PROTECTED -> getString(R.string.error_protected)
+        ImportStatus.PROTECTED -> getString(R.string.import_protected)
         ImportStatus.UNSUPPORTED -> getString(R.string.import_unsupported)
         ImportStatus.TOO_LARGE -> getString(R.string.import_too_large)
         ImportStatus.UNREADABLE -> getString(R.string.file_unreadable)

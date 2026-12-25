@@ -26,6 +26,7 @@ class MyApp : Application() {
                 dao.allScanFiles().forEach { document ->
                     DocumentStore.rescue(applicationContext, document)?.let { dao.updateScanFile(it) }
                 }
+                com.bugbd.pdfocr.pdf.PdfFiles.clear(applicationContext)
                 LibraryStore(applicationContext).purge()
             }
         }

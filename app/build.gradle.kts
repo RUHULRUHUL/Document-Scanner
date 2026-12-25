@@ -83,6 +83,9 @@ dependencies {
     implementation ("androidx.navigation:navigation-ui-ktx:2.8.9")
     implementation("io.coil-kt:coil:2.5.0")
 
+    // Merging, passwords, stamping and searching inside PDFs. Pure Java, so no native libraries.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
     // Fingerprint, face or screen lock for locked documents
     implementation("androidx.biometric:biometric:1.1.0")
 

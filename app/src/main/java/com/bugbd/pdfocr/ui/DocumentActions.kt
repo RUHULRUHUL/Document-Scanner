@@ -19,6 +19,7 @@ import com.bugbd.pdfocr.helper.Utils.Companion.shareImage
 import com.bugbd.pdfocr.helper.Utils.Companion.showRenameDialog
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
+import com.bugbd.pdfocr.pdf.PdfViewerActivity
 import com.bumptech.glide.Glide
 import io.getstream.photoview.dialog.PhotoViewDialog
 import kotlinx.coroutines.Dispatchers
@@ -157,6 +158,10 @@ class DocumentActions(private val fragment: Fragment) {
 
     private fun view(file: ScanFile) {
         fragment.viewLifecycleOwner.lifecycleScope.launch { dao.setOpened(file.id, System.currentTimeMillis()) }
+        if (file.fileName.endsWith(".pdf", true)) {
+            fragment.startActivity(PdfViewerActivity.intent(requireContext(), file.fileName, file.fileUrl))
+            return
+        }
         val intent = Intent(Intent.ACTION_VIEW)
         val uri = if (file.fileUrl.startsWith("content://")) {
             file.fileUrl.toUri()

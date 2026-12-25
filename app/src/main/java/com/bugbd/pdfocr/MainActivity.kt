@@ -16,6 +16,7 @@ import com.bugbd.pdfocr.ext.setDarkLightThem
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
 import com.bugbd.pdfocr.ui.Category
+import com.bugbd.pdfocr.pdf.PdfTools
 import com.bugbd.pdfocr.ui.ScanActions
 import com.bugbd.pdfocr.viewmodel.HomeViewModel
 import com.google.android.gms.ads.AdRequest
@@ -26,6 +27,7 @@ class MainActivity : BaseActivity() {
 
     /** Scanning and importing. A field, so its result launchers are registered in time. */
     val actions = ScanActions(this) { busy -> binding.busy.isVisible = busy }
+    val pdfTools = PdfTools(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { viewModel.isLoading.value }
