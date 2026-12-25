@@ -26,6 +26,7 @@ object Constants {
     }
 
     var totalPdfCount = 0;
+    const val askedNotifications = "askedNotifications"
     val firstTimeVisit = "firstTimeVisit"
     var isFirstTimeAutoCameraOpen = "isFirstTimeAutoCameraOpen"
 

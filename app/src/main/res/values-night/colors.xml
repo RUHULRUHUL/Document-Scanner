@@ -2,10 +2,6 @@
 <resources>
 
     <!--    <color name="colorPrimary">#000000</color>-->
-    <color name="colorPrimaryDark">#000000</color>
-    <color name="colorPrimary">#C6C6C6</color>
-    <color name="colorAccent">#03DAC5</color>
-    <color name="statusBarColor">#000000</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
@@ -17,7 +13,6 @@
     <color name="historyItemBackground">#4E4E4E</color>
     <color name="item_selected_stroke">#03f7fa</color>
     <color name="historyItemIconBg">#2B2A2A</color>
-    <color name="button_background">#6B6B6B</color>
     <color name="topBar">#121212</color>
     <color name="errorColor">#F44336</color>
     <color name="hintColor">#EAEAEA</color>
@@ -30,4 +25,17 @@
 
 
 
+    <color name="accent_teal">#4DD6EA</color>
+    <color name="accent_teal_container">#004E5C</color>
+    <color name="accent_blue">#A9C7FF</color>
+    <color name="accent_blue_container">#004690</color>
+    <color name="accent_green">#95D595</color>
+    <color name="accent_green_container">#135220</color>
+    <color name="accent_purple">#D3BBFF</color>
+    <color name="accent_purple_container">#533197</color>
+    <color name="accent_orange">#FFB68D</color>
+    <color name="accent_orange_container">#763300</color>
+    <color name="on_accent">#00201F</color>
+    <color name="on_accent_container">#EAF6F8</color>
+    <color name="outline">#5A5A5F</color>
 </resources>

@@ -3,11 +3,7 @@
     //The color of the app bar.
     <!--    <color name="colorPrimary">#FFFFFF</color>-->
     //The color of the status bar and contextual app bars; this is normally a dark version of colorPrimary.
-    <color name="colorPrimaryDark">#FFFFFF</color>
-    <color name="colorPrimary">#C6C6C6</color>
     //The color of UI controls such as check boxes, radio buttons, and edit text boxes
-    <color name="colorAccent">#03DAC5</color>
-    <color name="statusBarColor">#FFFFFF</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
@@ -23,12 +19,23 @@
     <color name="cardBackground">#F2F2F2</color>
     <color name="historyItemBackground">#F9F9F9</color>
     <color name="item_selected_stroke">#03f7fa</color>
-    <color name="button_background">#00BCD4</color>
     <color name="historyItemIconBg">#E0F7FA</color>
     <color name="errorColor">#F44336</color>
     <color name="editTextStrokeColor">#9F9F9F</color>
     <color name="topBottomColor">#FFFFFF</color>
     <color name="bottom_sheet_dialog">#FFFFFF</color>
-    <color name="green">#00BCD4</color>
 
+    <color name="accent_teal">#00677A</color>
+    <color name="accent_teal_container">#B3ECF7</color>
+    <color name="accent_blue">#1F5FBF</color>
+    <color name="accent_blue_container">#D7E3FF</color>
+    <color name="accent_green">#2E6C35</color>
+    <color name="accent_green_container">#B1F2B0</color>
+    <color name="accent_purple">#6C4AB0</color>
+    <color name="accent_purple_container">#EBDDFF</color>
+    <color name="accent_orange">#98470A</color>
+    <color name="accent_orange_container">#FFDBC9</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="on_accent_container">#001F26</color>
+    <color name="outline">#E4E4E4</color>
 </resources>

@@ -1,8 +1,6 @@
 package com.bugbd.pdfocr.ext
 
-import android.app.Activity
 import android.content.Context
-import android.content.res.Configuration
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
@@ -11,8 +9,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.switchmaterial.SwitchMaterial
-import java.util.Locale
 
 fun View.visible() {
     this.visibility = View.VISIBLE
@@ -65,27 +61,6 @@ fun setDarkLightThem(them: String) {
     }
 }
 
-fun setCheckedRadio(switch: SwitchMaterial, them: String) {
-    when (them) {
-        "dark" -> {
-            switch.isChecked = true
-        }
-
-        "light" -> {
-            switch.isChecked = false
-        }
-    }
-}
-
-fun setLocale(context: Context, languageCode: String,activity: Activity) {
-    val locale = Locale(languageCode)
-    Locale.setDefault(locale)
-    val config = Configuration(context.resources.configuration)
-    config.setLocale(locale)
-    context.createConfigurationContext(config)
-    context.resources.updateConfiguration(config, context.resources.displayMetrics)
-    activity.recreate()
-}
 fun showToast(context: Context,message: String?){
     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }

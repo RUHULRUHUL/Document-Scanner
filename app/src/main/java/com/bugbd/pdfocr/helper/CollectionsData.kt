@@ -90,18 +90,7 @@ fun storagePermission(): MutableList<String> {
     return  permissionList
 }
 
-fun getRequiredPermissions(): Array<String> {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.POST_NOTIFICATIONS,
-        )
-    } else {
-        arrayOf(
-            Manifest.permission.CAMERA,
-        )
-    }
-}
+
 
 
 data class MediaFile(

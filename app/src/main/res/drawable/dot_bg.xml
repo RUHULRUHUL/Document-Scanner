@@ -3,7 +3,7 @@
     android:shape="oval">
 
     <!-- Define the background color of the oval -->
-    <solid android:color="#00BCD4" />
+    <solid android:color="?attr/colorPrimary" />
 
     <!-- Define the size of the oval -->
     <size

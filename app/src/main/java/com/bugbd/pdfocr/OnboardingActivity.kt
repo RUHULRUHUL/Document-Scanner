@@ -9,7 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import com.bugbd.pdfocr.ui.BaseActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
@@ -19,9 +19,10 @@ import com.bugbd.pdfocr.ext.setDarkLightThem
 import com.bugbd.pdfocr.helper.Constants
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.model.OnboardingItem
+import com.google.android.material.color.MaterialColors
 import kotlin.math.abs
 
-class OnboardingActivity : AppCompatActivity() {
+class OnboardingActivity : BaseActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
     private lateinit var adapter: OnboardingAdapter
@@ -53,20 +54,20 @@ class OnboardingActivity : AppCompatActivity() {
         val items = listOf(
             OnboardingItem(
                 R.drawable.ic_pdf_scanner,
-                "Multiple Image to PDF",
-                "Convert multiple images into PDF file with high quality output easily.",
+                getString(R.string.onboarding_pdf_title),
+                getString(R.string.onboarding_pdf_text),
                 gifRes = R.drawable.image_to_pdf
             ),
             OnboardingItem(
                 R.drawable.ic_ocr_scanner,
-                "Text Recognizer OCR",
-                "Extract text from any language using powerful OCR technology.",
+                getString(R.string.onboarding_ocr_title),
+                getString(R.string.onboarding_ocr_text),
                 gifRes = R.drawable.ocr_animation
             ),
             OnboardingItem(
                 R.drawable.id_card_scanner,
-                "Smart Card Scanner",
-                "Quickly scan and read smart cards for faster access and better organization.",
+                getString(R.string.onboarding_card_title),
+                getString(R.string.onboarding_card_text),
                 gifRes = R.drawable.card_scan
             )
         )
@@ -96,9 +97,9 @@ class OnboardingActivity : AppCompatActivity() {
                 super.onPageSelected(position)
 
                 if (position == items.size - 1) {
-                    binding.btnNext.text = "Get Started"
-                    binding.btnNext.backgroundTintList = ColorStateList.valueOf(getColor(R.color.green))
-                    binding.btnNext.setTextColor(getColor(R.color.white))
+                    binding.btnNext.setText(R.string.get_started)
+                    binding.btnNext.backgroundTintList = ColorStateList.valueOf(MaterialColors.getColor(binding.btnNext, androidx.appcompat.R.attr.colorPrimary))
+                    binding.btnNext.setTextColor(MaterialColors.getColor(binding.btnNext, com.google.android.material.R.attr.colorOnPrimary))
                     binding.btnNext.elevation = 8f
                     
                     // Start pulsing animation for "Get Started" to highlight it
@@ -114,7 +115,7 @@ class OnboardingActivity : AppCompatActivity() {
                         start()
                     }
                 } else {
-                    binding.btnNext.text = "Next"
+                    binding.btnNext.setText(R.string.next)
                     binding.btnNext.backgroundTintList = ColorStateList.valueOf(getColor(R.color.onBackground))
                     binding.btnNext.setTextColor(getColor(R.color.black))
                     binding.btnNext.elevation = 2f

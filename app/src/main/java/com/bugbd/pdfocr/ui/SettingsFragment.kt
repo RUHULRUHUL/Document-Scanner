@@ -1,7 +1,11 @@
 package com.bugbd.pdfocr.ui
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import com.bugbd.pdfocr.databinding.SettingChoiceRowBinding
+import com.bugbd.pdfocr.helper.DocumentStore
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -45,7 +49,7 @@ class SettingsFragment : Fragment() {
                 val appName = packageManager.getApplicationLabel(context.applicationInfo).toString()
                 val versionName = packageInfo.versionName
                 binding.appNameText.text = appName
-                binding.appVersionText.text = "Version - $versionName"
+                binding.appVersionText.text = getString(R.string.version, versionName)
             }catch (e: Exception){
                 e.printStackTrace()
             }
@@ -57,14 +61,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun clickEvent() {
-        binding.themSwitch.themSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked) {
-                preferenceManager.set("them", "dark")
-            } else {
-                preferenceManager.set("them", "light")
-            }
-            setDarkLightThem(preferenceManager.get("them", "", String::class))
-        }
+        appearanceRows()
 
         // ✅ Privacy Policy
         binding.privacyPolicy.setOnClickListener {
@@ -76,13 +73,13 @@ class SettingsFragment : Fragment() {
         binding.shareApp.setOnClickListener {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "Check out ${getString(requireContext().applicationInfo.labelRes)}")
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name))
                 putExtra(
                     Intent.EXTRA_TEXT,
-                    "Download ${getString(requireContext().applicationInfo.labelRes)}:\nhttps://play.google.com/store/apps/details?id=${requireContext().packageName}"
+                    getString(R.string.share_app_text, "https://play.google.com/store/apps/details?id=${requireContext().packageName}")
                 )
             }
-            startActivity(Intent.createChooser(shareIntent, "Share via"))
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.share_app)))
         }
 
         // ✅ Rate & Review
@@ -102,29 +99,71 @@ class SettingsFragment : Fragment() {
         }
 
         binding.deleteLayout.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("Clear All Data")
-                .setMessage("Do you want to clear all local data? This action cannot be undo.")
-                .setPositiveButton("Yes") { _, _ ->
-                    // Run DB clear on background thread
-                    lifecycleScope.launch {
-                        scannerDB.clearAllTables()
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(requireContext(), "All data cleared", Toast.LENGTH_SHORT).show()
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.clear_data)
+                .setMessage(R.string.clear_data_message)
+                .setPositiveButton(R.string.delete) { _, _ ->
+                    val context = requireContext().applicationContext
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        withContext(Dispatchers.IO) {
+                            scannerDB.clearAllTables()
+                            DocumentStore.folder(context).deleteRecursively()
                         }
+                        Toast.makeText(context, R.string.data_cleared, Toast.LENGTH_SHORT).show()
                     }
                 }
-                .setNegativeButton("No") { dialog, _ ->
-                    dialog.dismiss()
-                }
+                .setNegativeButton(R.string.cancel, null)
                 .show()
         }
-
-
     }
 
+    private fun appearanceRows() {
+        val themes = listOf("" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark)
+        choiceRow(
+            binding.themeRow, R.string.theme, themes.map { getString(it.second) },
+            themes.indexOfFirst { it.first == preferenceManager.get("them", "", String::class) }.coerceAtLeast(0)
+        ) {
+            preferenceManager.set("them", themes[it].first)
+            setDarkLightThem(themes[it].first)
+        }
 
-    private fun getSelectedValue():String{
-        return preferenceManager.get("lan","English",String::class)
+        val accents = Accent.available()
+        choiceRow(
+            binding.accentRow, R.string.accent_color, accents.map { getString(it.label) },
+            accents.indexOf(Accent.current(preferenceManager))
+        ) {
+            preferenceManager.set(Accent.KEY, accents[it].name)
+            requireActivity().recreate()
+        }
+
+        // "" follows the phone's language. Language names are written in their own script.
+        val languages = listOf("" to getString(R.string.theme_system), "en" to "English", "bn" to "বাংলা", "ar" to "العربية")
+        val current = AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty()
+        choiceRow(
+            binding.languageRow, R.string.language, languages.map { it.second },
+            languages.indexOfFirst { it.first == current }.coerceAtLeast(0)
+        ) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languages[it].first))
+        }
+    }
+
+    private fun choiceRow(row: SettingChoiceRowBinding, title: Int, options: List<String>, selected: Int, onPick: (Int) -> Unit) {
+        var chosen = selected
+        row.title.setText(title)
+        row.value.text = options[chosen]
+        row.root.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setSingleChoiceItems(options.toTypedArray(), chosen) { dialog, which ->
+                    dialog.dismiss()
+                    if (which != chosen) {
+                        chosen = which
+                        row.value.text = options[which]
+                        onPick(which)
+                    }
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
     }
 }

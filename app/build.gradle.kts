@@ -38,12 +38,25 @@ android {
             isJniDebuggable = false
         }
     }
+    // All app languages ship in every install, so switching inside the app works.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+// Each database version is written here, so later migrations can be tested against it.
+kapt {
+    arguments {
+        arg("room.schemaLocation", "$projectDir/schemas")
     }
 }
 
@@ -79,6 +92,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.4.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-crashlytics")
 
     // ML Kit OCR (Multi-language)
     implementation ("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
@@ -91,6 +105,11 @@ dependencies {
 
     // To recognize Korean script
     implementation ("com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1")
+
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("com.google.android.gms:play-services-base:18.5.0")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 
     implementation("com.tbuonomo:dotsindicator:5.1.0")
 

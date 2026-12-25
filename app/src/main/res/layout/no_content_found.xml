@@ -39,10 +39,10 @@
         android:paddingHorizontal="32dp"
         android:textSize="14sp"
         app:cornerRadius="24dp"
-        android:backgroundTint="@color/button_background"
-        android:textColor="@color/white"
+        android:backgroundTint="?attr/colorPrimary"
+        android:textColor="?attr/colorOnPrimary"
         app:icon="@drawable/ic_qr_scan_svg"
         app:iconSize="20dp"
         app:iconPadding="8dp"
-        app:iconTint="@color/white" />
+        app:iconTint="?attr/colorOnPrimary" />
 </LinearLayout>

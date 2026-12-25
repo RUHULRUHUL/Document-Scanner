@@ -33,7 +33,7 @@ class ScanAdapter(
 //        try {
             val item = items[position]
             holder.binding.itemIcon.setImageResource(item.icon)
-            holder.binding.itemLabel.text = item.title
+            holder.binding.itemLabel.setText(item.title)
 
             holder.binding.root.setOnClickListener {
                 val item = items[position]

@@ -12,7 +12,7 @@ data class OnboardingItem(
     val gifRes: Int? = null
 )
 
-data class PdfOption(val title: String, val iconRes: Int)
+data class PdfOption(val title: Int, val iconRes: Int)
 
 @Entity
 data class ScanHistory(

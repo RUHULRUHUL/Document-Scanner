@@ -36,7 +36,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="2dp"
-                    android:text="Welcome Back!"
+                    android:text="@string/good_morning"
                     android:textColor="@color/textColor"
                     android:textSize="15sp"
                     android:textStyle="bold"
@@ -48,7 +48,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Select a tool to start scanning"
+                    android:text="@string/home_subtitle"
                     android:textColor="@color/hintColor"
                     android:textSize="11sp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -83,7 +83,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="0dp"
-            android:text="Recent Documents"
+            android:text="@string/recent_documents"
             android:textColor="@color/textColor"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -123,7 +123,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="No documents found"
+                    android:text="@string/no_documents"
                     android:textColor="@color/gray"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -136,12 +136,12 @@
         android:layout_height="48dp"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:text="Start Scan"
-        android:textColor="@color/white"
+        android:text="@string/start_scan"
+        android:textColor="?attr/colorOnPrimary"
         android:textSize="12sp"
-        app:backgroundTint="@color/button_background"
+        app:backgroundTint="?attr/colorPrimary"
         app:icon="@drawable/baseline_camera_24"
         app:iconSize="20dp"
-        app:iconTint="@color/white" />
+        app:iconTint="?attr/colorOnPrimary" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

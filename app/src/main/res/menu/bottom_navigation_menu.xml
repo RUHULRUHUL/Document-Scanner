@@ -5,17 +5,17 @@
     <item
         android:id="@+id/homeFragment"
         android:icon="@drawable/ic_pdf_img"
-        android:title="Documents" />
+        android:title="@string/documents" />
 
     <item
         android:id="@+id/scansDataFragment"
         android:icon="@drawable/baseline_history_24"
-        android:title="Scans data" />
+        android:title="@string/scans_data" />
 
     <item
         android:id="@+id/settingsFragment"
         android:icon="@drawable/ic_app_setting"
-        android:title="Settings" />
+        android:title="@string/settings" />
 
 
 </menu>

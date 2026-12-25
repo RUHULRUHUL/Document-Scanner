@@ -5,7 +5,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.helper.Utils.Companion.channelID
+import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,8 +17,15 @@ class MyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         MobileAds.initialize(this) {}
+        createNotificationChannel(applicationContext)
         CoroutineScope(Dispatchers.IO).launch {
-            createNotificationChannel(applicationContext)
+            // Idempotent: only entries still pointing at temporary storage are moved.
+            runCatching {
+                val dao = ScannerDB.getInstance(applicationContext).scannerDao()
+                dao.allScanFiles().forEach { document ->
+                    DocumentStore.rescue(applicationContext, document)?.let { dao.updateScanFile(it) }
+                }
+            }
         }
     }
 

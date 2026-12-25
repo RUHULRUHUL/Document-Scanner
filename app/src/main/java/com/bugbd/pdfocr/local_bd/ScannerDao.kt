@@ -17,6 +17,9 @@ interface ScannerDao {
     @Delete
     suspend fun deleteFile(scanFile: ScanFile)
 
+    @Query("SELECT * FROM ScanFile")
+    suspend fun allScanFiles(): List<ScanFile>
+
     @Query("SELECT * FROM ScanFile order by time desc")
     fun getScanFileList(): LiveData<List<ScanFile>>
 

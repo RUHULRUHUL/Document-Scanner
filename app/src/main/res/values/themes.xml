@@ -1,18 +1,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.QRThem" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-        <!-- Status bar -->
+        <item name="colorPrimary">@color/accent_teal</item>
+        <item name="colorSecondary">@color/accent_teal</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_teal_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_accent_container</item>
+        <item name="colorSecondaryContainer">@color/accent_teal_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_accent_container</item>
+        <item name="colorSurface">@color/background</item>
+        <item name="colorOnSurface">@color/textColor</item>
+        <item name="android:colorBackground">@color/background</item>
         <item name="android:statusBarColor">@color/topBottomColor</item>
-        <!-- Navigation bar -->
         <item name="android:navigationBarColor">@color/topBottomColor</item>
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="materialCardViewOutlinedStyle">@style/Widget.App.Card</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.App.Dialog</item>
         <item name="textInputFilledStyle">@style/inputFieldStyle</item>
-<!--        <item name="editTextStyle">@style/editTextStyle</item>-->
     </style>
 
 

@@ -1,9 +1,11 @@
 package com.bugbd.pdfocr.ui
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.net.Uri
+import android.os.Build
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,6 +21,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bugbd.pdfocr.LanguageSelectedActivity
+import com.bugbd.pdfocr.R
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
+import com.bugbd.pdfocr.ScanDetailsActivity
 import com.bugbd.pdfocr.adapter.PdfAdapter
 import com.bugbd.pdfocr.adapter.ScanAdapter
 import com.bugbd.pdfocr.bottom_sheet.BottomSheetForImage
@@ -42,7 +48,9 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import io.getstream.photoview.dialog.PhotoViewDialog
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class HomeFragment : Fragment() {
@@ -51,12 +59,19 @@ class HomeFragment : Fragment() {
     lateinit var pdfAdapter: PdfAdapter
     lateinit var scannerDB: LocalScannerDB
 
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     lateinit var scannerLauncher: ActivityResultLauncher<IntentSenderRequest>
     lateinit var imageCaptureLauncher: ActivityResultLauncher<IntentSenderRequest>
 
     lateinit var options: GmsDocumentScannerOptions.Builder
     lateinit var imageCaptureOptions: GmsDocumentScannerOptions.Builder
     lateinit var optionCardScan: GmsDocumentScannerOptions.Builder
+
+    private companion object {
+        const val MAX_EDITABLE_CHARS = 200_000
+    }
 
     private val barCodeOptions = GmsBarcodeScannerOptions.Builder()
         .setBarcodeFormats(
@@ -94,12 +109,14 @@ class HomeFragment : Fragment() {
     private fun initView() {
         val calendar = java.util.Calendar.getInstance()
         val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
-        binding.tvGreeting.text = when (hour) {
-            in 0..11 -> "Good Morning!"
-            in 12..15 -> "Good Afternoon!"
-            in 16..20 -> "Good Evening!"
-            else -> "Good Night!"
-        }
+        binding.tvGreeting.setText(
+            when (hour) {
+                in 0..11 -> R.string.good_morning
+                in 12..15 -> R.string.good_afternoon
+                in 16..20 -> R.string.good_evening
+                else -> R.string.good_night
+            }
+        )
 
         scannerLauncher =
             registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -129,7 +146,7 @@ class HomeFragment : Fragment() {
                 .setGalleryImportAllowed(true)
                 .setPageLimit(2)
         } catch (e: Exception) {
-            Utils.showToast(requireContext(), e.localizedMessage ?: "Something went wrong ")
+            Utils.showToast(requireContext(), getString(R.string.something_wrong))
             e.printStackTrace()
         }
 
@@ -175,32 +192,13 @@ class HomeFragment : Fragment() {
             if (resultCode == android.app.Activity.RESULT_OK) {
                 val resultData = com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult.fromActivityResultIntent(data)
                 resultData?.pdf?.let { pdf ->
-                    val pdfUri = pdf.uri
-                    val scanModel = ScanFile(
-                        id = 0,
-                        fileName = "PDF_${System.currentTimeMillis()}.pdf",
-                        fileUrl = pdfUri.toString(),
-                        time = Utils.getCurrentTimeMills()
-                    )
-
-                    lifecycleScope.launch {
-                        scannerDB.scannerDao().insertScanFile(scanModel)
-                        
-                        // Add to history
-                        val history = ScanHistory(
-                            title = scanModel.fileName,
-                            description = "Scanned PDF document",
-                            time = scanModel.time
-                        )
-                        scannerDB.scannerDao().insertScanHistory(history)
-
-                        val file = Utils.getSafeFile(pdfUri.toString())
-                        Utils.savePdfToGallery(requireContext(), file)
+                    keepScan(pdf.uri, "PDF_${System.currentTimeMillis()}.pdf", R.string.history_scanned_pdf) {
+                        Utils.savePdfToGallery(requireContext(), it)
                     }
                 }
             }
         } catch (e: Exception) {
-            Utils.showToast(requireContext(), e.localizedMessage ?: "Something went wrong ")
+            Utils.showToast(requireContext(), getString(R.string.something_wrong))
             e.printStackTrace()
         }
     }
@@ -212,38 +210,74 @@ class HomeFragment : Fragment() {
             if (resultCode == android.app.Activity.RESULT_OK) {
                 val resultData = com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult.fromActivityResultIntent(data)
                 resultData?.pages?.let { pages ->
-                    for (page in pages) {
-                        val imageUri = page.imageUri
-                        val scanModel = ScanFile(
-                            id = 0,
-                            fileName = "IMG_${System.currentTimeMillis()}.jpeg",
-                            fileUrl = imageUri.toString(),
-                            time = Utils.getCurrentTimeMills()
-                        )
-
-                        lifecycleScope.launch {
-                            scannerDB.scannerDao().insertScanFile(scanModel)
-
-                            // Add to history
-                            val history = ScanHistory(
-                                title = scanModel.fileName,
-                                description = "Captured image from scanner",
-                                time = scanModel.time
-                            )
-                            scannerDB.scannerDao().insertScanHistory(history)
-
-                            val file = Utils.getSafeFile(imageUri.toString())
-                            Utils.saveImageToGallery(requireContext(), file)
+                    pages.forEachIndexed { index, page ->
+                        keepScan(page.imageUri, "IMG_${System.currentTimeMillis()}_${index + 1}.jpeg", R.string.history_scanned_image) {
+                            Utils.saveImageToGallery(requireContext(), it)
                         }
                     }
                 }
             }
         } catch (e: Exception) {
-            Utils.showToast(requireContext(), e.localizedMessage ?: "Something went wrong ")
+            Utils.showToast(requireContext(), getString(R.string.something_wrong))
             e.printStackTrace()
         }
     }
 
+
+    /** Copies a new scan out of the temporary cache into permanent storage before listing it. */
+    private fun keepScan(source: Uri, name: String, description: Int, export: (File) -> Unit) {
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) { DocumentStore.import(context, source, name) }
+                val time = Utils.getCurrentTimeMills()
+                scannerDB.scannerDao().insertScanFile(
+                    ScanFile(fileName = file.name, fileUrl = DocumentStore.uriFor(context, file).toString(), time = time)
+                )
+                scannerDB.scannerDao().insertScanHistory(
+                    ScanHistory(title = file.name, description = context.getString(description), time = time)
+                )
+                export(file)
+                offerNotifications()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Utils.showToast(requireContext(), getString(R.string.save_failed))
+            }
+        }
+    }
+
+    /** Asked once, after the first saved document, with the reason shown before the system prompt. */
+    private fun offerNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (preferenceManager.get(Constants.askedNotifications, false, Boolean::class)) return
+        preferenceManager.set(Constants.askedNotifications, true)
+        if (Utils.notificationPermissionCheck(requireContext())) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.notifications_title)
+            .setMessage(R.string.notifications_reason)
+            .setPositiveButton(R.string.allow) { _, _ ->
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            .setNegativeButton(R.string.not_now, null)
+            .show()
+    }
+
+    private fun confirmDelete(document: ScanFile) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_title)
+            .setMessage(getString(R.string.delete_message, document.fileName))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                val context = requireContext().applicationContext
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { DocumentStore.delete(context, document.fileUrl) }
+                    scannerDB.scannerDao().deleteFile(document)
+                    Utils.showToast(requireContext(), getString(R.string.deleted, document.fileName))
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
 
     private fun scanAdapter() {
         val adapter = ScanAdapter(scanItems, requireContext()) { selectedItem ->
@@ -278,14 +312,13 @@ class HomeFragment : Fragment() {
                     val scanData = getBarcodeResult(type = barcode.valueType,barcode)
                     val scanHistory = ScanHistory(0, formatType, scanData, Utils.getCurrentTimeMills())
                     scannerDB.scannerDao().insertScanHistory(scanHistory)
-                    Log.d("barcodes", "Extracted: $scanData")
                 }
             }
             .addOnCanceledListener {
-                Utils.showToast(requireContext(),"scan cancel" )
+                Utils.showToast(requireContext(),getString(R.string.scan_cancelled))
             }
             .addOnFailureListener { e ->
-                Utils.showToast(requireContext(),e.message?:"Something went wrong" )
+                Utils.showToast(requireContext(),getString(R.string.something_wrong) )
             }
     }
 
@@ -299,36 +332,15 @@ class HomeFragment : Fragment() {
             ) {
                 BottomSheetForImage { selectedOption ->
                     when (selectedOption) {
-                        "Share" -> {
-                            "image uri: ${it.fileUrl}".logD()
-                            shareImage(requireContext(), it.fileUrl.toString())
-                        }
+                        R.string.share -> shareImage(requireContext(), it.fileUrl)
 
-                        "Save to gallery" -> {
-                            "image uri: ${it.fileUrl}".logD()
-                            val file = Utils.getSafeFile(it.fileUrl)
-                            saveImageToGallery(requireContext(), file)
-                        }
+                        R.string.option_save_gallery -> exportImage(it)
 
-                        "Delete" -> {
-                            lifecycleScope.launch {
-                                scannerDB.scannerDao().deleteFile(it)
-                                Utils.showToast(
-                                    requireContext(),
-                                    "${it.fileName} successfully delete"
-                                )
-                            }
-                        }
+                        R.string.delete -> confirmDelete(it)
 
-                        "Show" -> {
-                            val imageUrls = listOf(it.fileUrl)
-                            PhotoViewDialog.Builder(
-                                context = requireContext(),
-                                images = imageUrls
-                            ) { imageView, url ->
-                                Glide.with(this)
-                                    .load(url)
-                                    .into(imageView)
+                        R.string.option_show -> {
+                            PhotoViewDialog.Builder(context = requireContext(), images = listOf(it.fileUrl)) { imageView, url ->
+                                Glide.with(this).load(url).into(imageView)
                             }.build().show()
                         }
                     }
@@ -336,39 +348,23 @@ class HomeFragment : Fragment() {
             } else {
                 MyBottomSheetFragment { selectedOption ->
                     when (selectedOption) {
-                        "Rename" -> {
-                            renamePdf(it)
+                        R.string.option_rename -> renamePdf(it)
+
+                        R.string.option_edit -> {
+                            if (isTextFile(it)) editTextFile(it)
+                            else openPdfInEditor(requireContext(), it.fileUrl.toUri())
                         }
 
-                        "Edit" -> {
-                            openPdfInEditor(requireContext(), it.fileUrl.toUri())
+                        R.string.option_view -> browsePdfFile(it)
+
+                        R.string.share -> Utils.shareFile(requireContext(), it.fileName, it.fileUrl)
+
+                        R.string.option_print -> {
+                            if (isTextFile(it)) Utils.showToast(requireContext(), getString(R.string.print_pdf_only))
+                            else printPdf(requireContext(), it.fileUrl.toUri(), it.fileName)
                         }
 
-                        "View as pdf" -> {
-                            browsePdfFile(it)
-                        }
-
-                        "Share" -> {
-                            Utils.shareFile(
-                                requireContext(),
-                                it.fileName,
-                                it.fileUrl
-                            )
-                        }
-
-                        "Print" -> {
-                            printPdf(requireContext(), it.fileUrl.toUri(), it.fileName)
-                        }
-
-                        "Delete" -> {
-                            lifecycleScope.launch {
-                                scannerDB.scannerDao().deleteFile(it)
-                                Utils.showToast(
-                                    requireContext(),
-                                    "${it.fileName} successfully delete"
-                                )
-                            }
-                        }
+                        R.string.delete -> confirmDelete(it)
                     }
                 }.show(requireActivity().supportFragmentManager, "PdfOptionsBottomSheet")
             }
@@ -390,6 +386,28 @@ class HomeFragment : Fragment() {
         }
     }
 
+    private fun isTextFile(file: ScanFile) = file.fileName.endsWith(".txt", ignoreCase = true)
+
+    private fun editTextFile(file: ScanFile) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    requireContext().contentResolver.openInputStream(file.fileUrl.toUri())
+                        ?.bufferedReader()?.use { it.readText() }
+                }.getOrNull()
+            }
+            when {
+                text == null -> Utils.showToast(requireContext(), getString(R.string.file_unreadable))
+                // Too large to hand to another screen safely.
+                text.length > MAX_EDITABLE_CHARS -> browsePdfFile(file)
+                else -> startActivity(
+                    Intent(requireContext(), ScanDetailsActivity::class.java)
+                        .putExtra(ScanDetailsActivity.EXTRA_TEXT, text)
+                )
+            }
+        }
+    }
+
     private fun browsePdfFile(file: ScanFile) {
         val intent = Intent(Intent.ACTION_VIEW)
         val uri = if (file.fileUrl.startsWith("content://")) {
@@ -402,44 +420,31 @@ class HomeFragment : Fragment() {
                 fileToOpen
             )
         }
-        intent.setDataAndType(uri, "application/pdf")
+        intent.setDataAndType(uri, mimeTypeFor(file.fileName))
         intent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NO_HISTORY
 
         try {
             requireContext().startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(context, "No PDF viewer installed", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.no_app_for_file, Toast.LENGTH_SHORT).show()
         }
     }
 
-    fun renamePdf(file: ScanFile) {
-        showRenameDialog(requireContext(),file.fileName){ fileName->
-            try {
-                val newFile = renamePdfFile(requireContext(), file.fileUrl.toUri(), fileName)
-                if (newFile != null) {
-                    val newFileUri = FileProvider.getUriForFile(
-                        requireContext(),
-                        "${requireContext().packageName}.provider",
-                        newFile
-                    )
+    private fun exportImage(document: ScanFile) {
+        val file = DocumentStore.fileFor(requireContext(), document.fileUrl) ?: Utils.getSafeFile(document.fileUrl)
+        saveImageToGallery(requireContext(), file)
+    }
 
-                    val scanModel = ScanFile(
-                        id = file.id,
-                        fileName = newFile.name,
-                        fileUrl = newFileUri.toString(),
-                        time = Utils.getCurrentTimeMills()
-                    )
-                    Utils.showToast(requireContext(),"successfully rename file")
-                    lifecycleScope.launch {
-                        scannerDB.scannerDao().updateScanFile(scanModel)
-                    }
-                } else {
-                    Log.e("Rename", "Rename failed")
-                    Utils.showToast(requireContext(), "Something went wrong : Rename failed")
+    private fun renamePdf(document: ScanFile) {
+        showRenameDialog(requireContext(), document.fileName) { name ->
+            val renamed = DocumentStore.rename(requireContext(), document, name)
+            if (renamed == null) {
+                Utils.showToast(requireContext(), getString(R.string.rename_failed))
+            } else {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    scannerDB.scannerDao().updateScanFile(renamed)
+                    Utils.showToast(requireContext(), getString(R.string.renamed))
                 }
-
-            } catch (e: Exception) {
-                Utils.showToast(requireContext(), e.localizedMessage ?: "Something went wrong ")
             }
         }
     }

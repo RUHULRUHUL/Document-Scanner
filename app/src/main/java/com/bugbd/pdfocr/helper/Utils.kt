@@ -48,6 +48,7 @@ import com.bugbd.pdfocr.databinding.CustomProgressDialogBinding
 //import com.bugbd.qrcode.R
 //import com.bugbd.qrcode.databinding.CustomProgressDialogBinding
 import com.bugbd.qrcode.model.LanguageItem
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -418,7 +419,7 @@ class Utils {
 
 
         fun showLog(log: String, message: String) {
-            Log.d(log, message)
+            if (com.bugbd.pdfocr.BuildConfig.DEBUG) Log.d(log, message)
         }
 
         fun getCurrentTimeMills(): Long {
@@ -449,30 +450,9 @@ class Utils {
             return date
         }
 
-        fun timeAgo(millis: Long): String {
-            val diff = Date().time - millis
-            val seconds = (kotlin.math.abs(diff) / 1000).toDouble()
-            val minutes = seconds / 60
-            val hours = minutes / 60
-            val days = hours / 24
-            //  val years = days / 365
-
-            val timeFormat =
-                if (seconds < 5 && DateUtils.isToday(millis)) {
-                    "just now"
-                } else if (seconds < 60 && DateUtils.isToday(millis)) {
-                    "${seconds.toInt()} sec"
-                } else if (minutes < 60 && DateUtils.isToday(millis)) {
-                    "${minutes.toInt()} min"
-                } else if (hours < 24 && DateUtils.isToday(millis)) {
-                    getTime(millis)
-                } else if (!DateUtils.isToday(millis) && hours < 48) {
-                    "yesterday"
-                } else {
-                    getDateTime(millis)
-                }.toString()
-            return timeFormat
-        }
+        /** "5 minutes ago", "yesterday"... in the app's language. */
+        fun timeAgo(millis: Long): String =
+            DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
         fun notificationPermissionCheck(context: Context): Boolean {
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -712,7 +692,7 @@ class Utils {
             val shareIntent = Intent().apply {
                 action = Intent.ACTION_SEND
                 putExtra(Intent.EXTRA_STREAM, uri)
-                type = "application/pdf"
+                type = com.bugbd.pdfocr.helper.mimeTypeFor(shareTitle)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(shareIntent, shareTitle))
@@ -752,31 +732,22 @@ class Utils {
 
         }
 
-        fun showRenameDialog(context: Context,oldFileName:String,onRename: (String) -> Unit) {
+        fun showRenameDialog(context: Context, oldFileName: String, onRename: (String) -> Unit) {
             val dialogView = LayoutInflater.from(context).inflate(R.layout.rename_input_field, null)
 
             val editText = dialogView.findViewById<TextInputEditText>(R.id.editFileName)
-            val nameWithoutExt = oldFileName.removeSuffix(".pdf")
-            editText.setText(nameWithoutExt)
+            editText.setText(oldFileName.substringBeforeLast('.'))
 
-            val dialog = AlertDialog.Builder(context)
-                .setTitle("Rename File")
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.rename_file)
                 .setView(dialogView)
-                .setPositiveButton("OK") { d, _ ->
+                .setPositiveButton(R.string.ok) { _, _ ->
                     val newName = editText.text.toString().trim()
-                    if (newName.isNotEmpty()) {
-                        onRename(newName)
-                    } else {
-                        Utils.showToast(context, "File name cannot be empty")
-                    }
-                    d.dismiss()
+                    if (newName.isNotEmpty()) onRename(newName)
+                    else showToast(context, context.getString(R.string.file_name_empty))
                 }
-                .setNegativeButton("Cancel") { d, _ ->
-                    d.dismiss()
-                }
-                .create()
-
-            dialog.show()
+                .setNegativeButton(R.string.cancel, null)
+                .show()
         }
 
         /*fun customAlert(
@@ -1130,7 +1101,7 @@ class Utils {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("Copied Text", text)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(context, "Text copied to clipboard", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
         }
 
         fun saveImageToStorage(context: Context, bitmap: Bitmap?): Uri? {
@@ -1173,7 +1144,7 @@ class Utils {
             } else {
                 val file = getSafeFile(imagePath)
                 if (!file.exists()) {
-                    Toast.makeText(context, "File not found", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.file_not_found, Toast.LENGTH_SHORT).show()
                     return
                 }
                 FileProvider.getUriForFile(
@@ -1190,7 +1161,7 @@ class Utils {
             }
 
             context.startActivity(
-                Intent.createChooser(intent, "Share image via")
+                Intent.createChooser(intent, context.getString(R.string.share))
             )
         }
 
@@ -1228,7 +1199,7 @@ class Utils {
                     resolver.update(imageUri, contentValues, null, null)
                 }
 
-                Toast.makeText(context, "Image saved to Gallery", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.image_saved, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -1269,7 +1240,7 @@ class Utils {
                     contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
                     resolver.update(uri, contentValues, null, null)
                 }
-                Toast.makeText(context, "PDF saved to Downloads", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.pdf_saved, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 e.printStackTrace()
             }

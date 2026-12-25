@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
+import com.bugbd.pdfocr.helper.Utils
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +28,6 @@ import java.net.URL
 class NotificationSystem : FirebaseMessagingService() {
 
     companion object {
-        private const val CHANNEL_ID = "default_channel"
         private const val NOTIFICATION_ID = 1001
     }
 
@@ -73,7 +73,7 @@ class NotificationSystem : FirebaseMessagingService() {
         pendingIntent: PendingIntent,
         image: Bitmap?
     ) {
-        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, Utils.channelID)
             .setSmallIcon(R.drawable.ic_pdf_img)
             .setContentTitle(title)
             .setContentText(message)

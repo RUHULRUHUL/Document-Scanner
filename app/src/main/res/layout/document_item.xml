@@ -10,7 +10,7 @@
     app:cardBackgroundColor="@color/historyItemBackground"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeColor="#F0F0F0"
+    app:strokeColor="@color/outline"
     app:strokeWidth="1dp"
     android:clickable="true"
     android:focusable="true">
@@ -86,7 +86,7 @@
                 android:id="@+id/pageTxt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/button_background"
+                android:textColor="?attr/colorPrimary"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 tools:text="5 Pages" />

@@ -24,6 +24,7 @@ import android.view.LayoutInflater
 import android.view.Window
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.bugbd.pdfocr.BuildConfig
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.CustomProgressDialogLayoutBinding
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -53,193 +54,11 @@ fun decodeBase64ToImage(base64String: String): Bitmap? {
     }
 }
 
+/** Debug builds only. Never pass document contents: logs are readable outside the app. */
 fun String.logD(tag: String = "") {
-    Log.d("LogPrintpdfocr $tag", this)
+    if (BuildConfig.DEBUG) Log.d("LogPrintpdfocr $tag", this)
 }
 
-
-@Suppress("DEPRECATION")
-fun saveTextAsPdf(
-    context: Context,
-    fileName: String,
-    text: String,
-    onSave: (String) -> Unit,
-    isLoading: (Boolean) -> Unit
-) {
-    isLoading(true)
-    CoroutineScope(Dispatchers.IO).launch {
-        try {
-            val pdfDocument = PdfDocument()
-
-            val pageWidth = 595
-            val pageHeight = 842
-            val marginTop = 40f
-            val marginBottom = 60f
-            val marginLeft = 40f
-            val marginRight = 40f
-
-            val paint = TextPaint().apply {
-                color = Color.BLACK
-                textSize = 12f
-                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-            }
-
-            val availableWidth = pageWidth - (marginLeft + marginRight)
-            val availableHeight = pageHeight - (marginTop + marginBottom)
-
-            var remainingText = text
-            var pageNumber = 1
-
-            while (remainingText.isNotEmpty()) {
-                val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
-                val page = pdfDocument.startPage(pageInfo)
-                val canvas = page.canvas
-
-                val staticLayout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    StaticLayout.Builder
-                        .obtain(remainingText, 0, remainingText.length, paint, availableWidth.toInt())
-                        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                        .setLineSpacing(6f, 1f)
-                        .setIncludePad(false)
-                        .build()
-                } else {
-                    @Suppress("DEPRECATION")
-                    StaticLayout(
-                        remainingText, paint, availableWidth.toInt(),
-                        Layout.Alignment.ALIGN_NORMAL, 1f, 6f, false
-                    )
-                }
-
-                canvas.save()
-                canvas.translate(marginLeft, marginTop)
-
-                var lastLineIndex = 0
-                for (i in 0 until staticLayout.lineCount) {
-                    val lineBottom = staticLayout.getLineBottom(i)
-                    if (lineBottom > availableHeight - 10f) {
-                        lastLineIndex = i
-                        break
-                    }
-                    lastLineIndex = i
-                }
-
-                canvas.clipRect(0f, 0f, availableWidth, availableHeight - 10f)
-                staticLayout.draw(canvas)
-                canvas.restore()
-
-                if (staticLayout.height <= availableHeight) {
-                    remainingText = ""
-                } else {
-                    val lastLineEnd = staticLayout.getLineEnd(lastLineIndex)
-                    remainingText = remainingText.substring(lastLineEnd).trimStart()
-                }
-
-                pdfDocument.finishPage(page)
-                pageNumber++
-            }
-
-            val resolver = context.contentResolver
-            val contentValues = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(
-                        MediaStore.MediaColumns.RELATIVE_PATH,
-                        Environment.DIRECTORY_DOWNLOADS + "/${context.getString(R.string.app_name)}"
-                    )
-                    put(MediaStore.MediaColumns.IS_PENDING, 1)
-                }
-            }
-
-            val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            } else {
-                MediaStore.Files.getContentUri("external")
-            }
-
-            val uri = resolver.insert(collection, contentValues)
-            if (uri != null) {
-                resolver.openOutputStream(uri)?.use { outputStream ->
-                    pdfDocument.writeTo(outputStream)
-                }
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    contentValues.clear()
-                    contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                    resolver.update(uri, contentValues, null, null)
-                }
-                pdfDocument.close()
-
-                withContext(Dispatchers.Main) {
-                    isLoading(false)
-                    Toast.makeText(context, "PDF generated successfully", Toast.LENGTH_LONG).show()
-                    onSave(uri.toString())
-                }
-            } else {
-                throw Exception("Failed to create MediaStore entry")
-            }
-        } catch (e: Exception) {
-            withContext(Dispatchers.Main) {
-                isLoading(false)
-                Toast.makeText(context, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-}
-
-fun saveTextAsTxt(
-    context: Context,
-    fileName: String,
-    text: String,
-    onSave: (String) -> Unit
-) {
-    CoroutineScope(Dispatchers.IO).launch {
-        try {
-            val resolver = context.contentResolver
-            val contentValues = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(
-                        MediaStore.MediaColumns.RELATIVE_PATH,
-                        Environment.DIRECTORY_DOWNLOADS + "/${context.getString(R.string.app_name)}"
-                    )
-                    put(MediaStore.MediaColumns.IS_PENDING, 1)
-                }
-            }
-
-            val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            } else {
-                MediaStore.Files.getContentUri("external")
-            }
-
-            val uri = resolver.insert(collection, contentValues)
-            if (uri != null) {
-                resolver.openOutputStream(uri)?.use { outputStream ->
-                    outputStream.write(text.toByteArray(Charsets.UTF_8))
-                }
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    contentValues.clear()
-                    contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                    resolver.update(uri, contentValues, null, null)
-                }
-
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Text file saved successfully", Toast.LENGTH_LONG).show()
-                    onSave(uri.toString())
-                }
-            } else {
-                throw Exception("Failed to create MediaStore entry")
-            }
-        } catch (e: Exception) {
-            withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Failed to save text: ${e.message}", Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-}
 
 fun getBarCodeFormat(type: Int, barcode: Barcode): String {
     // Types that often contain plain text but you want to return barcode format instead:
@@ -437,79 +256,6 @@ fun hideProgressDialog(progressDialog: Dialog) {
 }
 
 
-fun renamePdfFile(context: Context, uri: Uri, newName: String): File? {
-    return try {
-        val resolver = context.contentResolver
-        val fileName = if (newName.endsWith(".pdf", ignoreCase = true)) newName else "$newName.pdf"
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val contentValues = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-
-            val updated = resolver.update(uri, contentValues, null, null)
-            if (updated > 0) {
-                contentValues.clear()
-                contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, contentValues, null, null)
-                // Returning a dummy file or attempting to get path, but MediaStore URI is preferred
-                null 
-            } else {
-                // If update fails, fallback to copying to a new file in MediaStore
-                copyToMediaStore(context, uri, fileName)
-            }
-        } else {
-            // Legacy rename or copy
-            if (uri.scheme.equals("file", ignoreCase = true)) {
-                val originalFile = File(uri.path ?: return null)
-                val newFile = File(originalFile.parent, fileName)
-                if (originalFile.renameTo(newFile)) newFile else null
-            } else {
-                copyToMediaStore(context, uri, fileName)
-            }
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-        null
-    }
-}
-
-private fun copyToMediaStore(context: Context, sourceUri: Uri, newName: String): File? {
-    val resolver = context.contentResolver
-    val contentValues = ContentValues().apply {
-        put(MediaStore.MediaColumns.DISPLAY_NAME, newName)
-        put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/${context.getString(R.string.app_name)}")
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-    }
-
-    val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        MediaStore.Downloads.EXTERNAL_CONTENT_URI
-    } else {
-        MediaStore.Files.getContentUri("external")
-    }
-
-    val newUri = resolver.insert(collection, contentValues)
-    return if (newUri != null) {
-        resolver.openOutputStream(newUri)?.use { output ->
-            resolver.openInputStream(sourceUri)?.use { input ->
-                input.copyTo(output)
-            }
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            contentValues.clear()
-            contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            resolver.update(newUri, contentValues, null, null)
-        }
-        // Since we are moving towards MediaStore, returning File? might be legacy. 
-        // For now, let's keep it compatible where possible.
-        if (newUri.scheme == "file") File(newUri.path!!) else null
-    } else null
-}
-
 fun openPdfInEditor(context: Context, pdfUri: Uri) {
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(pdfUri, "application/pdf")
@@ -518,7 +264,7 @@ fun openPdfInEditor(context: Context, pdfUri: Uri) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "PDF editor app not found", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, R.string.no_pdf_editor, Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -531,6 +277,6 @@ fun printPdf(context: Context, pdfUri: Uri, jobName: String = "PDF Document") {
         printManager.print(jobName, printAdapter, null)
     } catch (e: Exception) {
         e.printStackTrace()
-        Toast.makeText(context, "Print করতে সমস্যা হয়েছে", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, R.string.print_failed, Toast.LENGTH_SHORT).show()
     }
 }

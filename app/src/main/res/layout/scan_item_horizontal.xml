@@ -9,7 +9,7 @@
     app:cardBackgroundColor="@color/historyItemBackground"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeColor="#F0F0F0"
+    app:strokeColor="@color/outline"
     app:strokeWidth="1dp"
     android:clickable="true"
     android:focusable="true">
@@ -24,7 +24,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="32dp"
             android:layout_height="32dp"
-            app:cardBackgroundColor="@color/historyItemIconBg"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
             app:cardCornerRadius="8dp"
             app:cardElevation="0dp">
 
@@ -34,7 +34,7 @@
                 android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:src="@drawable/pdf"
-                app:tint="@color/button_background" />
+                app:tint="?attr/colorPrimary" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextView

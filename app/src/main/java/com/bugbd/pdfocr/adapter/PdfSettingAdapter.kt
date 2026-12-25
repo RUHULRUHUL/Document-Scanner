@@ -24,7 +24,7 @@ class PdfOptionsAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val option = options[position]
-        holder.binding.title.text = option.title
+        holder.binding.title.setText(option.title)
         holder.binding.icon.setImageResource(option.iconRes)
 
         holder.binding.root.setOnClickListener {

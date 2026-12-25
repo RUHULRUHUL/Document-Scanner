@@ -10,7 +10,7 @@
     app:cardBackgroundColor="@color/historyItemBackground"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeColor="#F0F0F0"
+    app:strokeColor="@color/outline"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -22,7 +22,7 @@
             android:id="@+id/iconLayout"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            app:cardBackgroundColor="@color/historyItemIconBg"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
             app:cardCornerRadius="8dp"
             app:cardElevation="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -35,7 +35,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:src="@drawable/baseline_qr_code_2_24"
-                app:tint="@color/button_background"
+                app:tint="?attr/colorPrimary"
                 tools:ignore="ContentDescription" />
 
         </com.google.android.material.card.MaterialCardView>

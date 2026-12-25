@@ -17,7 +17,7 @@ import com.bugbd.pdfocr.model.ScanModel
         ScanHistory::class
     ],
     version = 1,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class ScannerDB : RoomDatabase() {
 
@@ -35,8 +35,8 @@ abstract class ScannerDB : RoomDatabase() {
                         ScannerDB::class.java,
                         "com.bugbd.pdfocr-room"
                     )
-                        .fallbackToDestructiveMigration()
-                        .allowMainThreadQueries()
+                        // No destructive fallback: a schema change must ship with a Migration,
+                        // otherwise an update would erase the user's document list.
                         .build()
                 }
             }

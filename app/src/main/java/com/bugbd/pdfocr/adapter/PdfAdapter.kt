@@ -16,7 +16,6 @@ import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.helper.Utils.Companion.formatFileSize
 import com.bugbd.pdfocr.helper.Utils.Companion.getPdfFileSizeFromUri
 import com.bugbd.pdfocr.helper.Utils.Companion.renderFirstPageFromPdfUri
-import com.bugbd.pdfocr.helper.logD
 import com.bugbd.pdfocr.model.ScanFile
 import kotlinx.coroutines.MainScope
 
@@ -144,7 +143,6 @@ class PdfAdapter(
                     val currentPosition = holder.bindingAdapterPosition
                     if (currentPosition != RecyclerView.NO_POSITION) {
                         val currentItem = list[currentPosition]
-                        "pdf path: ${currentItem.fileUrl}".logD()
                         shareEvent(currentItem)
                     }
                 }
