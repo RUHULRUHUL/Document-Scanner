@@ -58,7 +58,7 @@ object LibraryRules {
         val found = all.filter { document ->
             val folder = if (document.folderId in known) document.folderId else 0
             (!here || folder == folderId) &&
-                (category == null || Category.of(document.fileName) == category) &&
+                (category == null || Category.of(document.fileName, document.fileUrl) == category) &&
                 (!favoritesOnly || document.favorite) &&
                 (wanted.isEmpty() || document.fileName.contains(wanted, true) ||
                     tags(document.tags).any { it.contains(wanted, true) } ||

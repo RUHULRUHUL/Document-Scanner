@@ -14,7 +14,7 @@
         android:background="@drawable/state_icon_bg"
         android:padding="22dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_file_open_svg"
+        android:src="@drawable/ic_doc_word"
         app:tint="?attr/colorOnPrimaryContainer" />
 
     <TextView

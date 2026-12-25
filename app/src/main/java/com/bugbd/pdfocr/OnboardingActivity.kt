@@ -44,7 +44,7 @@ class OnboardingActivity : BaseActivity() {
         setDarkLightThem(preferenceManager.get("them", "", String::class))
         val items = listOf(
             OnboardingItem(R.drawable.outline_document_scanner_24, R.string.onboarding_scan_title, R.string.onboarding_scan_text),
-            OnboardingItem(R.drawable.ic_ocr_file, R.string.onboarding_ocr_title, R.string.onboarding_ocr_text),
+            OnboardingItem(R.drawable.ic_ocr, R.string.onboarding_ocr_title, R.string.onboarding_ocr_text),
             OnboardingItem(R.drawable.ic_lock, R.string.onboarding_private_title, R.string.onboarding_private_text),
         )
         adapter = OnboardingAdapter(items)

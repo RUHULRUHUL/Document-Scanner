@@ -73,33 +73,45 @@ data class BarCodeModel(
 private val libraryOptions = listOf(
     PdfOption(R.string.option_favorite, R.drawable.ic_star),
     PdfOption(R.string.tags, R.drawable.ic_tag),
-    PdfOption(R.string.move_to, R.drawable.ic_folder),
+    PdfOption(R.string.move_to, R.drawable.ic_move),
     PdfOption(R.string.duplicate, R.drawable.ic_content_copy),
     PdfOption(R.string.lock_toggle, R.drawable.ic_lock)
 )
 
 val pdfOptions: List<PdfOption> = listOf(
-    PdfOption(R.string.option_view, R.drawable.ic_file_open_svg),
+    PdfOption(R.string.open, R.drawable.ic_view),
     PdfOption(R.string.read_text, R.drawable.ic_text_file),
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
-    PdfOption(R.string.option_edit, R.drawable.ic_file_edit_svg),
-    PdfOption(R.string.share, R.drawable.ic_share_svg),
+    PdfOption(R.string.option_edit, R.drawable.ic_edit),
+    PdfOption(R.string.share, R.drawable.baseline_share_24),
     PdfOption(R.string.option_print, R.drawable.ic_printer_svg),
-    PdfOption(R.string.delete, R.drawable.ic_c)
+    PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions
 
 val officeOptions: List<PdfOption> = listOf(
-    PdfOption(R.string.option_view, R.drawable.ic_file_open_svg),
+    PdfOption(R.string.open, R.drawable.ic_view),
     PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
     PdfOption(R.string.convert_to_pdf, R.drawable.ic_pdf_img),
-    PdfOption(R.string.share, R.drawable.ic_share_svg),
-    PdfOption(R.string.delete, R.drawable.ic_c)
+    PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions
 
+/** Plain text can be read and changed here, but not printed. */
+val textOptions: List<PdfOption> = listOf(
+    PdfOption(R.string.open, R.drawable.ic_view),
+    PdfOption(R.string.option_edit, R.drawable.ic_edit),
+    PdfOption(R.string.option_rename, R.drawable.ic_rename_file),
+    PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.delete, R.drawable.ic_delete)
+) + libraryOptions
+
+/** A file that can only be opened elsewhere: an older Office format, or one of no known kind. */
+val plainOptions: List<PdfOption> = officeOptions.filterNot { it.title == R.string.convert_to_pdf }
+
 val imageOptions: List<PdfOption> = listOf(
-    PdfOption(R.string.option_show, R.drawable.ic_show_img),
+    PdfOption(R.string.option_show, R.drawable.ic_view),
     PdfOption(R.string.read_text, R.drawable.ic_text_file),
-    PdfOption(R.string.option_save_gallery, R.drawable.ic_image_gallary),
-    PdfOption(R.string.share, R.drawable.ic_share_svg),
-    PdfOption(R.string.delete, R.drawable.ic_c)
+    PdfOption(R.string.option_save_gallery, R.drawable.ic_save),
+    PdfOption(R.string.share, R.drawable.baseline_share_24),
+    PdfOption(R.string.delete, R.drawable.ic_delete)
 ) + libraryOptions

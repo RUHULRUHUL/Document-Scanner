@@ -1,5 +1,11 @@
 package com.bugbd.pdfocr.importer
 
+import android.content.res.ColorStateList
+import android.widget.ImageView
+import com.bugbd.pdfocr.ui.FileFormat
+import com.bugbd.pdfocr.ui.showFormat
+import com.bugbd.pdfocr.ui.showFormatIcon
+import com.bugbd.pdfocr.ui.showPreview
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Point
@@ -302,18 +308,30 @@ class BrowseActivity : BaseActivity() {
             ).joinToString(" · ")
             views.check.isVisible = !entry.isFolder
             views.check.isChecked = entry.uri in selected
+            val format = FileFormat.of(entry.name).takeIf { it != FileFormat.UNKNOWN }
+                ?: FileFormat.entries.firstOrNull { it.mime == entry.mime } ?: FileFormat.UNKNOWN
+            views.format.isVisible = !entry.isFolder
+            if (!entry.isFolder) views.format.showFormat(format)
+            views.image.showPreview()
             when {
-                entry.isFolder -> views.image.setImageResource(R.drawable.ic_folder)
-                entry.mime.startsWith("image/") -> views.image.load(entry.uri)
+                entry.isFolder -> {
+                    views.image.scaleType = ImageView.ScaleType.CENTER
+                    views.image.setImageResource(R.drawable.ic_folder)
+                    views.image.imageTintList = ColorStateList.valueOf(getColor(R.color.hintColor))
+                }
+                entry.mime.startsWith("image/") -> views.image.load(entry.uri) { error(format.icon) }
                 else -> {
-                    views.image.setImageResource(R.drawable.ic_pdf_img)
+                    views.image.showFormatIcon(format)
                     if (entry.thumbnail) holder.job = lifecycleScope.launch {
                         val bitmap: Bitmap? = withContext(Dispatchers.IO) {
                             runCatching {
                                 DocumentsContract.getDocumentThumbnail(contentResolver, entry.uri, Point(160, 200), null)
                             }.getOrNull()
                         }
-                        if (bitmap != null) views.image.setImageBitmap(bitmap)
+                        if (bitmap != null) {
+                            views.image.showPreview()
+                            views.image.setImageBitmap(bitmap)
+                        }
                     }
                 }
             }

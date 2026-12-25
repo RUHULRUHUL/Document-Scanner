@@ -71,12 +71,12 @@
                     android:orientation="vertical">
 
                     <LinearLayout android:id="@+id/privacyPolicy" style="@style/Widget.App.Row">
-                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/outline_add_link_24" app:tint="@color/textColor" />
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_privacy" app:tint="@color/textColor" />
                         <TextView style="@style/Widget.App.Row.Text" android:text="@string/privacy_policy" />
                     </LinearLayout>
                     <View style="@style/Widget.App.Divider" />
                     <LinearLayout android:id="@+id/shareApp" style="@style/Widget.App.Row">
-                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_share_svg" app:tint="@color/textColor" />
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/baseline_share_24" app:tint="@color/textColor" />
                         <TextView style="@style/Widget.App.Row.Text" android:text="@string/share_app" />
                     </LinearLayout>
                     <View style="@style/Widget.App.Divider" />
@@ -86,12 +86,12 @@
                     </LinearLayout>
                     <View style="@style/Widget.App.Divider" />
                     <LinearLayout style="@style/Widget.App.Row" android:background="@null">
-                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_app_name" app:tint="@color/textColor" />
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_apps" app:tint="@color/textColor" />
                         <TextView android:id="@+id/appNameText" style="@style/Widget.App.Row.Text" />
                     </LinearLayout>
                     <View style="@style/Widget.App.Divider" />
                     <LinearLayout style="@style/Widget.App.Row" android:background="@null">
-                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_version_svg" app:tint="@color/textColor" />
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_info" app:tint="@color/textColor" />
                         <TextView android:id="@+id/appVersionText" style="@style/Widget.App.Row.Text" />
                     </LinearLayout>
 
@@ -119,7 +119,7 @@
                     android:orientation="vertical">
 
                     <LinearLayout android:id="@+id/deleteLayout" style="@style/Widget.App.Row">
-                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_c" app:tint="@color/errorColor" />
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_delete_forever" app:tint="@color/errorColor" />
                         <TextView style="@style/Widget.App.Row.Text" android:text="@string/clear_data" android:textColor="@color/errorColor" />
                     </LinearLayout>
 

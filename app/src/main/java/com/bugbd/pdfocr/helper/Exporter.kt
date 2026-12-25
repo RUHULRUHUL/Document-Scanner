@@ -53,13 +53,4 @@ private fun exportToDownloads(context: Context, fileName: String, mimeType: Stri
     return uri
 }
 
-fun mimeTypeFor(fileName: String): String = when (fileName.substringAfterLast('.', "").lowercase()) {
-    "txt" -> "text/plain"
-    "jpg", "jpeg" -> "image/jpeg"
-    "png" -> "image/png"
-    "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-    "webp" -> "image/webp"
-    else -> "application/pdf"
-}
+fun mimeTypeFor(fileName: String): String = com.bugbd.pdfocr.ui.FileFormat.of(fileName).mime

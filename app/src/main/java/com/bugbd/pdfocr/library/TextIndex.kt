@@ -60,7 +60,7 @@ object TextIndex {
 
     private suspend fun read(context: Context, engine: OcrEngine, document: ScanFile): String {
         val uri = document.fileUrl.toUri()
-        if (Category.of(document.fileName) == Category.TEXT) {
+        if (Category.of(document.fileName, document.fileUrl) == Category.TEXT) {
             val input = context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open")
             return input.bufferedReader().use { reader ->
                 val buffer = CharArray(MAX_CHARS)
@@ -68,7 +68,7 @@ object TextIndex {
                 if (length > 0) String(buffer, 0, length) else ""
             }
         }
-        if (Category.of(document.fileName) == Category.OFFICE) {
+        if (Category.of(document.fileName, document.fileUrl) == Category.OFFICE) {
             val file = DocumentStore.fileFor(context, document.fileUrl) ?: return ""
             return runCatching { Ooxml.text(file, document.fileName.substringAfterLast('.')) }.getOrDefault("").take(MAX_CHARS)
         }

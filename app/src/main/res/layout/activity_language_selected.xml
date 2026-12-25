@@ -207,7 +207,7 @@
                             android:layout_height="32dp"
                             android:layout_marginTop="@dimen/spacing_s"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_pdf_icon_svg"
+                            android:src="@drawable/ic_pdf_img"
                             app:tint="?attr/colorOnPrimaryContainer" />
 
                         <TextView

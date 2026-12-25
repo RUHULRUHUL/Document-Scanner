@@ -33,8 +33,8 @@
     <string name="recent_documents">Recent Documents</string>
     <string name="no_documents">No documents found</string>
     <string name="start_scan">Start Scan</string>
-    <string name="start_scanning">[ 📷 Start Scanning ]</string>
-    <string name="no_qr_code_scans_yet">No qr code scans yet</string>
+    <string name="start_scanning">Start Scanning</string>
+    <string name="no_qr_code_scans_yet">No QR code scans yet</string>
     <string name="start_scanning_and_your_scan_data_will_appear_here">Your scan data will appear here.</string>
     <string name="write_or_edit_scanned_text">Write or edit scanned text...</string>
     <string name="enter_file_name">Enter file name</string>

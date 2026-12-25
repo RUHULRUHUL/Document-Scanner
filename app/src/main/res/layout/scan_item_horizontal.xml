@@ -36,7 +36,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
-                android:src="@drawable/pdf"
+                android:src="@drawable/ic_pdf_img"
                 android:importantForAccessibility="no"
                 app:tint="?attr/colorPrimary" />
         </com.google.android.material.card.MaterialCardView>

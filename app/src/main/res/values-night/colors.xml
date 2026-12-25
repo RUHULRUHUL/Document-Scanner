@@ -38,4 +38,12 @@
     <color name="on_accent">#00201F</color>
     <color name="on_accent_container">#EAF6F8</color>
     <color name="outline">#2A343A</color>
+    <!-- One colour per file format; readable as an icon on the screen and under on_format text. -->
+    <color name="format_pdf">#FF8A80</color>
+    <color name="format_word">#A9C7FF</color>
+    <color name="format_excel">#95D595</color>
+    <color name="format_slides">#FFB68D</color>
+    <color name="format_text">#B0BEC5</color>
+    <color name="format_image">#D3BBFF</color>
+    <color name="on_format">#10181C</color>
 </resources>

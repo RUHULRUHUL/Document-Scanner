@@ -1163,7 +1163,7 @@ class Utils {
 
             val contentValues = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, sourceFile.name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.MIME_TYPE, com.bugbd.pdfocr.helper.mimeTypeFor(sourceFile.name))
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     put(
                         MediaStore.Images.Media.RELATIVE_PATH,
@@ -1373,6 +1373,8 @@ class Utils {
                         if (totalPages > 0) {
                             val page = renderer.openPage(0)
                             bitmap = createBitmap(page.width, page.height)
+                            // A page without its own background would vanish in dark mode.
+                            bitmap.eraseColor(android.graphics.Color.WHITE)
                             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                             page.close()
                         }
@@ -1398,8 +1400,6 @@ class Utils {
 //            renderFirstPageFromPdfUri(context, uri)?.let {
 //                this.load(it) {
 //                    transformations(RoundedCornersTransformation(16f))
-//                    placeholder(ContextCompat.getDrawable(context, R.drawable.baseline_file_copy_24))
-//                    error(ContextCompat.getDrawable(context, R.drawable.baseline_file_copy_24))
 //                }
 //            }
 //        }

@@ -21,6 +21,8 @@ import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
 import com.bugbd.pdfocr.model.officeOptions
 import com.bugbd.pdfocr.model.pdfOptions
+import com.bugbd.pdfocr.model.plainOptions
+import com.bugbd.pdfocr.model.textOptions
 import com.bugbd.pdfocr.pdf.PdfViewerActivity
 import com.bumptech.glide.Glide
 import io.getstream.photoview.dialog.PhotoViewDialog
@@ -44,7 +46,8 @@ class DocumentActions(private val fragment: Fragment) {
     fun open(document: ScanFile) = library.guard(listOf(document)) { view(document) }
 
     private fun showOptions(it: ScanFile) {
-            if (Category.of(it.fileName) == Category.IMAGE) {
+            val format = FileFormat.of(it.fileName, it.fileUrl)
+            if (format.category == Category.IMAGE) {
                 BottomSheetForImage { selectedOption ->
                     when (selectedOption) {
                         R.string.share -> shareImage(requireContext(), it.fileUrl)
@@ -73,7 +76,12 @@ class DocumentActions(private val fragment: Fragment) {
                     }
                 }.show(fragment.requireActivity().supportFragmentManager, "BottomSheetForImage")
             } else {
-                val options = if (Category.of(it.fileName) == Category.OFFICE) officeOptions else pdfOptions
+                val options = when {
+                    format == FileFormat.PDF -> pdfOptions
+                    format == FileFormat.TXT -> textOptions
+                    format.convertible -> officeOptions
+                    else -> plainOptions
+                }
                 MyBottomSheetFragment(options) { selectedOption ->
                     when (selectedOption) {
                         R.string.option_rename -> renamePdf(it)
@@ -88,7 +96,7 @@ class DocumentActions(private val fragment: Fragment) {
                             }
                         }
 
-                        R.string.option_view -> view(it)
+                        R.string.open -> view(it)
 
                         R.string.read_text -> if (isTextFile(it)) editTextFile(it) else readText(it)
 
@@ -131,7 +139,7 @@ class DocumentActions(private val fragment: Fragment) {
         const val MAX_EDITABLE_CHARS = 200_000
     }
 
-    private fun isTextFile(file: ScanFile) = file.fileName.endsWith(".txt", ignoreCase = true)
+    private fun isTextFile(file: ScanFile) = FileFormat.of(file.fileName, file.fileUrl) == FileFormat.TXT
 
     private fun editTextFile(file: ScanFile) {
         viewLifecycleOwner.lifecycleScope.launch {
@@ -164,7 +172,7 @@ class DocumentActions(private val fragment: Fragment) {
 
     private fun view(file: ScanFile) {
         fragment.viewLifecycleOwner.lifecycleScope.launch { dao.setOpened(file.id, System.currentTimeMillis()) }
-        if (file.fileName.endsWith(".pdf", true)) {
+        if (FileFormat.of(file.fileName, file.fileUrl) == FileFormat.PDF) {
             fragment.startActivity(PdfViewerActivity.intent(requireContext(), file.fileName, file.fileUrl))
             return
         }

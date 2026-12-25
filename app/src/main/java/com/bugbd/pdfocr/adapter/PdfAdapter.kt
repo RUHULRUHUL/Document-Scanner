@@ -3,9 +3,9 @@ package com.bugbd.pdfocr.adapter
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
@@ -18,6 +18,10 @@ import com.bugbd.pdfocr.helper.Utils.Companion.getPdfFileSizeFromUri
 import com.bugbd.pdfocr.helper.Utils.Companion.renderFirstPageFromPdfUri
 import com.bugbd.pdfocr.model.ScanFile
 import com.bugbd.pdfocr.ui.Category
+import com.bugbd.pdfocr.ui.FileFormat
+import com.bugbd.pdfocr.ui.showFormat
+import com.bugbd.pdfocr.ui.showFormatIcon
+import com.bugbd.pdfocr.ui.showPreview
 import kotlinx.coroutines.MainScope
 
 class PdfAdapter(
@@ -68,54 +72,41 @@ class PdfAdapter(
                 }
 
                 val sizeBytes = fileUri?.let { getPdfFileSizeFromUri(context, it) } ?: 0L
-                val readableSize = if (sizeBytes > 0) "    ${formatFileSize(sizeBytes)}" else ""
+                val readableSize = if (sizeBytes > 0) " · ${formatFileSize(sizeBytes)}" else ""
 
-                // Hide tag if size is 0 (file missing or empty)
-                holder.binding.tag.visibility = if (sizeBytes > 0) View.VISIBLE else View.GONE
-                holder.binding.title.text = item.fileName
-                holder.binding.timeAgoTxt.text = "${Utils.timeAgo(item.time)}$readableSize"
+                val format = FileFormat.of(item.fileName, item.fileUrl)
+                val views = holder.binding
+                views.title.text = item.fileName
+                views.timeAgoTxt.text = "${Utils.timeAgo(item.time)}$readableSize"
+                views.tag.showFormat(format)
+                showPages(views, 0)
+                views.icon.showFormatIcon(format)
+                views.icon.tag = item.fileUrl
 
-                if (Category.of(item.fileName) == Category.IMAGE) {
-                    holder.binding.tag.text = "Img"
-                    holder.binding.pageTxt.visibility = View.GONE
-                    holder.binding.icon.load(item.fileUrl) {
-                        placeholder(R.drawable.ic_text_file)
-                        error(R.drawable.ic_text_file)
+                if (format.category == Category.IMAGE) {
+                    views.icon.showPreview()
+                    views.icon.load(item.fileUrl) {
+                        error(format.icon)
                         crossfade(true)
                     }
-                } else {
-                    holder.binding.tag.text = "PDF"
-                    val cacheKey = item.fileUrl
-                    val cachedBitmap = PdfBitmapCache.get(cacheKey)
-                    
-                    if (cachedBitmap != null) {
-                        holder.binding.icon.setImageBitmap(cachedBitmap)
-                        holder.binding.pageTxt.visibility = View.GONE
-                    } else {
-                        holder.binding.icon.setImageResource(R.drawable.ic_text_file)
-                        holder.binding.pageTxt.visibility = View.GONE
+                } else if (format == FileFormat.PDF && fileUri != null) {
+                    val cached = PdfBitmapCache.get(item.fileUrl)
+                    if (cached != null) {
+                        views.icon.showPreview()
+                        views.icon.setImageBitmap(cached)
                     }
-
-                    fileUri?.let { uri ->
-                        renderFirstPageFromPdfUri(context, uri) { bitmap, totalPages ->
-                            if (bitmap != null && cachedBitmap == null) {
-                                holder.binding.icon.setImageBitmap(bitmap)
-                                PdfBitmapCache.put(cacheKey, bitmap)
-                            }
-                            
-                            if (totalPages > 0) {
-                                holder.binding.pageTxt.visibility = View.VISIBLE
-                                holder.binding.pageTxt.text = totalPages.toString()
-                            } else {
-                                holder.binding.pageTxt.visibility = View.GONE
-                            }
+                    renderFirstPageFromPdfUri(context, fileUri) { bitmap, totalPages ->
+                        // The row may be showing another document by now.
+                        if (views.icon.tag != item.fileUrl) return@renderFirstPageFromPdfUri
+                        if (bitmap != null && cached == null) {
+                            views.icon.showPreview()
+                            views.icon.setImageBitmap(bitmap)
+                            PdfBitmapCache.put(item.fileUrl, bitmap)
                         }
-                    } ?: run {
-                        holder.binding.icon.setImageResource(R.drawable.ic_text_file)
-                        holder.binding.pageTxt.visibility = View.GONE
+                        showPages(views, totalPages)
                     }
                 }
-                
+
                 holder.binding.mainLayout.setOnClickListener {
                     val currentPosition = holder.bindingAdapterPosition
                     if (currentPosition != RecyclerView.NO_POSITION) {
@@ -129,6 +120,12 @@ class PdfAdapter(
         }
     }
 
+
+    private fun showPages(views: DocumentItemBinding, count: Int) {
+        views.pageTxt.isVisible = count > 0
+        views.dotDivider.isVisible = count > 0
+        if (count > 0) views.pageTxt.text = context.getString(R.string.page_count, count)
+    }
 
     class ViewHolder(val binding: DocumentItemBinding) : RecyclerView.ViewHolder(binding.root)
 }

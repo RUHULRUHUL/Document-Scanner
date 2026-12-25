@@ -85,7 +85,7 @@
                 android:backgroundTint="?attr/colorErrorContainer"
                 android:importantForAccessibility="no"
                 android:padding="12dp"
-                android:src="@drawable/ic_pdf_file"
+                android:src="@drawable/ic_pdf_img"
                 app:tint="?attr/colorOnErrorContainer" />
 
             <LinearLayout
@@ -131,7 +131,7 @@
                 android:backgroundTint="?attr/colorSecondaryContainer"
                 android:importantForAccessibility="no"
                 android:padding="12dp"
-                android:src="@drawable/ic_txt_file"
+                android:src="@drawable/ic_text_file"
                 app:tint="?attr/colorOnSecondaryContainer" />
 
             <LinearLayout

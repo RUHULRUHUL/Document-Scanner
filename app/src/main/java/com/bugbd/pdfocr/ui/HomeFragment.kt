@@ -48,8 +48,8 @@ class HomeFragment : Fragment() {
             }
         )
         views.quickActions.apply {
-            addCard(R.drawable.outline_create_new_folder_24, getString(R.string.tool_import)) { actions.importFiles() }
-            addCard(R.drawable.ic_ocr_file, getString(R.string.tool_ocr), actions::readText)
+            addCard(R.drawable.ic_import, getString(R.string.tool_import)) { actions.importFiles() }
+            addCard(R.drawable.ic_ocr, getString(R.string.tool_ocr), actions::readText)
             addCard(R.drawable.baseline_qr_code_2_24, getString(R.string.tool_qr_scan), actions::scanQr)
         }
         views.scanCard.setOnClickListener { actions.scanPdf() }
@@ -76,7 +76,7 @@ class HomeFragment : Fragment() {
                 )
                 views.categories.removeAllViews()
                 Category.entries.forEach { category ->
-                    val count = library.listed.count { Category.of(it.fileName) == category }
+                    val count = library.listed.count { Category.of(it.fileName, it.fileUrl) == category }
                     views.categories.addCard(category.icon, getString(R.string.category_count, getString(category.label), count)) {
                         main.openDocuments(category)
                     }

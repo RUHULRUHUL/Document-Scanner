@@ -33,22 +33,22 @@ import kotlin.coroutines.resume
 data class OpenPdf(val name: String, val file: File, val wasProtected: Boolean, val original: File)
 
 enum class PdfAction(val label: Int, val icon: Int, val group: Int = R.string.pdf_tools) {
-    MERGE(R.string.pdf_merge, R.drawable.ic_content_copy),
-    PAGES(R.string.pdf_pages, R.drawable.ic_view_grid),
-    COMPRESS(R.string.pdf_compress, R.drawable.ic_sort),
+    MERGE(R.string.pdf_merge, R.drawable.ic_merge),
+    PAGES(R.string.pdf_pages, R.drawable.ic_pages),
+    COMPRESS(R.string.pdf_compress, R.drawable.ic_compress),
     PROTECT(R.string.pdf_protect, R.drawable.ic_lock),
-    UNLOCK(R.string.pdf_unlock, R.drawable.ic_restore),
-    WATERMARK(R.string.pdf_watermark, R.drawable.ic_text_file),
-    NUMBERS(R.string.pdf_numbers, R.drawable.ic_tag),
-    DETAILS(R.string.pdf_details, R.drawable.ic_rename_file),
-    IMAGES(R.string.pdf_from_images, R.drawable.ic_image_gallary),
-    TO_WORD(R.string.to_word, R.drawable.ic_file_edit_svg, R.string.group_convert),
-    TO_EXCEL(R.string.to_excel, R.drawable.ic_view_list, R.string.group_convert),
-    TO_SLIDES(R.string.to_slides, R.drawable.ic_show_img, R.string.group_convert),
+    UNLOCK(R.string.pdf_unlock, R.drawable.ic_unlock),
+    WATERMARK(R.string.pdf_watermark, R.drawable.ic_watermark),
+    NUMBERS(R.string.pdf_numbers, R.drawable.ic_page_numbers),
+    DETAILS(R.string.pdf_details, R.drawable.ic_info),
+    IMAGES(R.string.pdf_from_images, R.drawable.ic_add_images),
+    TO_WORD(R.string.to_word, R.drawable.ic_doc_word, R.string.group_convert),
+    TO_EXCEL(R.string.to_excel, R.drawable.ic_doc_excel, R.string.group_convert),
+    TO_SLIDES(R.string.to_slides, R.drawable.ic_doc_slides, R.string.group_convert),
     TO_JPG(R.string.to_jpg, R.drawable.ic_image_gallary, R.string.group_convert),
-    TO_PNG(R.string.to_png, R.drawable.ic_image_gallary, R.string.group_convert),
+    TO_PNG(R.string.to_png, R.drawable.ic_png, R.string.group_convert),
     TO_TEXT(R.string.to_text, R.drawable.ic_text_file, R.string.group_convert),
-    LONG_IMAGE(R.string.to_long_image, R.drawable.ic_move, R.string.group_convert),
+    LONG_IMAGE(R.string.to_long_image, R.drawable.ic_long_image, R.string.group_convert),
     OFFICE_TO_PDF(R.string.office_to_pdf, R.drawable.ic_pdf_img, R.string.group_convert);
 
     /** Pictures can be turned into these directly, without making a PDF first. */

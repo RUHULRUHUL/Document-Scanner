@@ -12,7 +12,9 @@ import com.bugbd.pdfocr.ScanDetailsActivity
 import com.bugbd.pdfocr.databinding.QrScanItemBinding
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.model.ScanHistory
-import com.bugbd.pdfocr.ui.Category
+import com.bugbd.pdfocr.ui.FileFormat
+import android.content.res.ColorStateList
+import com.google.android.material.color.MaterialColors
 
 class QRScanAdapter(
     private val context: Context,
@@ -38,8 +40,13 @@ class QRScanAdapter(
         fun bind(item: ScanHistory) {
             binding.title.text = item.title
             // Documents show their own kind of icon; the QR icon is for scanned codes only.
-            val isDocument = item.title.substringAfterLast('.', "").lowercase() in setOf("pdf", "jpg", "jpeg", "png", "txt")
-            binding.icon.setImageResource(if (isDocument) Category.of(item.title).icon else R.drawable.baseline_qr_code_2_24)
+            val format = FileFormat.of(item.title)
+            val isDocument = format != FileFormat.UNKNOWN
+            binding.icon.setImageResource(if (isDocument) format.icon else R.drawable.baseline_qr_code_2_24)
+            binding.icon.imageTintList = ColorStateList.valueOf(
+                if (isDocument) context.getColor(format.color)
+                else MaterialColors.getColor(binding.icon, androidx.appcompat.R.attr.colorPrimary)
+            )
             binding.descriptionTxt.text = item.description
             binding.dateTimeTxt.text = Utils.timeAgo(item.time)
 

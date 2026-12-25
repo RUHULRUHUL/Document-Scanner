@@ -18,6 +18,11 @@ import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.model.Folder
 import com.bugbd.pdfocr.model.ScanFile
 import com.bugbd.pdfocr.ui.Category
+import com.bugbd.pdfocr.ui.FileFormat
+import com.bugbd.pdfocr.ui.showFormat
+import com.bugbd.pdfocr.ui.showFormatIcon
+import com.bugbd.pdfocr.ui.showIcon
+import com.bugbd.pdfocr.ui.showPreview
 import com.google.android.material.card.MaterialCardView
 
 sealed interface LibraryItem {
@@ -49,6 +54,7 @@ class LibraryAdapter(
         val details: TextView = view.findViewById(R.id.details)
         val star: ImageView = view.findViewById(R.id.star)
         val more: View = view.findViewById(R.id.more)
+        val format: TextView = view.findViewById(R.id.format)
     }
 
     override fun getItemViewType(position: Int) = if (grid) R.layout.library_grid_item else R.layout.library_list_item
@@ -64,13 +70,12 @@ class LibraryAdapter(
         holder.star.isVisible = false
         holder.card.isChecked = false
         holder.image.tag = null
-        holder.image.imageTintList = null
-        holder.image.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        holder.format.isVisible = false
         when (item) {
             is LibraryItem.Directory -> {
                 holder.name.text = item.folder.name
                 holder.details.text = context.getString(R.string.folder_items, item.count)
-                holder.image.setImageResource(if (item.closed) R.drawable.ic_lock else R.drawable.ic_folder)
+                holder.image.showIcon(if (item.closed) R.drawable.ic_lock else R.drawable.ic_folder, R.color.hintColor)
             }
 
             is LibraryItem.Document -> bind(holder, item)
@@ -87,21 +92,25 @@ class LibraryAdapter(
         ).joinToString(" · ")
         holder.star.isVisible = file.favorite
         holder.card.isChecked = item.selected
-        val category = Category.of(file.fileName)
+        val format = FileFormat.of(file.fileName, file.fileUrl)
+        holder.format.showFormat(format)
         // A locked document shows no preview.
-        if (item.locked) return holder.image.setImageResource(R.drawable.ic_lock)
-        holder.image.setImageResource(category.icon)
+        if (item.locked) {
+            holder.image.showIcon(R.drawable.ic_lock, R.color.hintColor)
+            return
+        }
+        holder.image.showFormatIcon(format)
         holder.image.tag = file.fileUrl
-        when (category) {
+        when (format.category) {
             Category.IMAGE -> {
-                holder.image.scaleType = ImageView.ScaleType.CENTER_CROP
-                holder.image.load(file.fileUrl)
+                holder.image.showPreview()
+                holder.image.load(file.fileUrl) { error(format.icon) }
             }
 
             Category.PDF -> {
                 val cached = PdfBitmapCache.get(file.fileUrl)
                 if (cached != null) {
-                    holder.image.scaleType = ImageView.ScaleType.CENTER_CROP
+                    holder.image.showPreview()
                     holder.image.setImageBitmap(cached)
                 } else {
                     Utils.renderFirstPageFromPdfUri(context, file.fileUrl.toUri()) { bitmap, _ ->
@@ -109,7 +118,7 @@ class LibraryAdapter(
                             PdfBitmapCache.put(file.fileUrl, bitmap)
                             // The row may be showing another document by now.
                             if (holder.image.tag == file.fileUrl) {
-                                holder.image.scaleType = ImageView.ScaleType.CENTER_CROP
+                                holder.image.showPreview()
                                 holder.image.setImageBitmap(bitmap)
                             }
                         }
@@ -117,7 +126,7 @@ class LibraryAdapter(
                 }
             }
 
-            Category.TEXT, Category.OFFICE -> Unit
+            else -> Unit
         }
     }
 

@@ -1,5 +1,10 @@
 package com.bugbd.pdfocr.importer
 
+import android.content.res.ColorStateList
+import com.bugbd.pdfocr.ui.FileFormat
+import com.bugbd.pdfocr.ui.showFormat
+import com.bugbd.pdfocr.ui.showFormatIcon
+import com.bugbd.pdfocr.ui.showPreview
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -115,13 +120,18 @@ class ImportActivity : BaseActivity() {
 
     private fun thumbnail(view: ImageView, candidate: Candidate) {
         val file = candidate.temporary
-        view.scaleType = if (file == null) ImageView.ScaleType.CENTER else ImageView.ScaleType.CENTER_CROP
-        if (file == null) return view.setImageResource(R.drawable.ic_warning)
+        view.showPreview()
+        if (file == null) {
+            view.scaleType = ImageView.ScaleType.CENTER
+            view.setImageResource(R.drawable.ic_warning)
+            view.imageTintList = ColorStateList.valueOf(getColor(R.color.errorColor))
+            return
+        }
         if (candidate.kind != FileKind.PDF) {
             view.load(file)
             return
         }
-        view.setImageBitmap(firstPage(file, 240) ?: return view.setImageResource(R.drawable.ic_pdf_img))
+        view.setImageBitmap(firstPage(file, 240) ?: return view.showFormatIcon(FileFormat.PDF))
     }
 
     private fun firstPage(file: java.io.File, width: Int): Bitmap? = runCatching {

@@ -74,7 +74,7 @@ class NotificationSystem : FirebaseMessagingService() {
         image: Bitmap?
     ) {
         val builder = NotificationCompat.Builder(this, Utils.channelID)
-            .setSmallIcon(R.drawable.ic_pdf_img)
+            .setSmallIcon(R.drawable.ic_stat_scan)
             .setContentTitle(title)
             .setContentText(message)
             .setDefaults(Notification.DEFAULT_SOUND)

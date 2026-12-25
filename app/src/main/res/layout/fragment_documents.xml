@@ -195,7 +195,8 @@
         android:background="?attr/colorSurface"
         android:elevation="8dp"
         android:paddingHorizontal="@dimen/spacing_xs"
-        android:visibility="gone">
+        android:visibility="gone"
+        android:baselineAligned="false">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/move"
@@ -203,8 +204,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/move"
                 app:icon="@drawable/ic_move" />
             <com.google.android.material.button.MaterialButton
@@ -213,8 +219,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/copy_short"
                 app:icon="@drawable/ic_content_copy" />
             <com.google.android.material.button.MaterialButton
@@ -223,8 +234,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/favorite"
                 app:icon="@drawable/ic_star" />
             <com.google.android.material.button.MaterialButton
@@ -233,8 +249,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/tags"
                 app:icon="@drawable/ic_tag" />
             <com.google.android.material.button.MaterialButton
@@ -243,8 +264,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/lock"
                 app:icon="@drawable/ic_lock" />
             <com.google.android.material.button.MaterialButton
@@ -253,8 +279,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/share"
                 app:icon="@drawable/baseline_share_24" />
             <com.google.android.material.button.MaterialButton
@@ -263,8 +294,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/delete"
                 app:icon="@drawable/ic_delete" />
             <com.google.android.material.button.MaterialButton
@@ -273,8 +309,13 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/restore"
                 app:icon="@drawable/ic_restore" />
             <com.google.android.material.button.MaterialButton
@@ -283,9 +324,14 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:minWidth="0dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="11sp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:maxLines="1"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:textSize="10sp"
+                android:letterSpacing="0"
                 android:text="@string/delete_forever"
-                app:icon="@drawable/ic_delete" />
+                app:icon="@drawable/ic_delete_forever" />
     </LinearLayout>
 </LinearLayout>

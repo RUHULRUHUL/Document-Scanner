@@ -31,12 +31,12 @@ class ToolsFragment : Fragment() {
         views.appbar.tvTitle.setText(R.string.tools)
         val smart = SmartMode.entries.map { Tool(R.string.group_smart, it.icon, it.label) { actions.smartScan(it) } }
         val basics = listOf(
-            Tool(R.string.group_scan, R.drawable.pdf, R.string.tool_scan_pdf, actions::scanPdf),
-            Tool(R.string.group_scan, R.drawable.ic_image_gallary, R.string.tool_capture_image, actions::captureImage),
+            Tool(R.string.group_scan, R.drawable.outline_document_scanner_24, R.string.tool_scan_pdf, actions::scanPdf),
+            Tool(R.string.group_scan, R.drawable.baseline_camera_24, R.string.tool_capture_image, actions::captureImage),
             Tool(R.string.group_scan, R.drawable.baseline_qr_code_2_24, R.string.tool_qr_scan, actions::scanQr),
-            Tool(R.string.group_convert, R.drawable.ic_ocr_file, R.string.tool_text_from_file, actions::readText),
-            Tool(R.string.group_organize, R.drawable.outline_create_new_folder_24, R.string.tool_import) { actions.importFiles() },
-            Tool(R.string.group_organize, R.drawable.ic_pdf_img, R.string.documents) { main.openDocuments(null) },
+            Tool(R.string.group_convert, R.drawable.ic_ocr, R.string.tool_text_from_file, actions::readText),
+            Tool(R.string.group_organize, R.drawable.ic_import, R.string.tool_import) { actions.importFiles() },
+            Tool(R.string.group_organize, R.drawable.ic_documents, R.string.documents) { main.openDocuments(null) },
             Tool(R.string.group_organize, R.drawable.baseline_history_24, R.string.scans_data) {
                 NavigationUI.onNavDestinationSelected(
                     main.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)
