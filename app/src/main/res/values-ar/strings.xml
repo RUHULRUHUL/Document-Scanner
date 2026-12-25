@@ -311,4 +311,23 @@
     <string name="sort_opened">المفتوحة مؤخرًا</string>
     <string name="change_view">شبكة أو قائمة</string>
     <string name="nothing_here">لا شيء هنا</string>
+    <string name="choose_files">اختيار ملفات</string>
+    <string name="browse_title">تصفح مجلد</string>
+    <string name="browse_note">لا يرى التطبيق إلا المجلدات التي تضيفها هنا. لا يسمح Android بإضافة مجلد Download كاملًا أو بطاقة الذاكرة كاملة؛ استخدم «اختيار ملفات» أو أضف مجلدًا داخلها. اضغط مطولًا على مجلد لإزالته.</string>
+    <string name="add_folder">إضافة مجلد</string>
+    <string name="no_folders">لم تتم إضافة مجلدات بعد</string>
+    <string name="storage">التخزين</string>
+    <string name="search_folder">ابحث في هذا المجلد</string>
+    <string name="remove">إزالة</string>
+    <string name="remove_folder_title">إزالة هذا المجلد؟</string>
+    <string name="remove_folder_message">لن يراه التطبيق بعد الآن. لن يُحذف شيء.</string>
+    <string name="import_count">استيراد (%1$d)</string>
+    <string name="import_reading">جارٍ فحص الملف %1$d من %2$d</string>
+    <string name="import_saving">جارٍ إضافة الملف %1$d من %2$d</string>
+    <string name="imported_count">تم الاستيراد: %1$d</string>
+    <string name="import_duplicate">موجود في مستنداتك. حدده لإضافة نسخة أخرى.</string>
+    <string name="import_damaged">هذا الملف تالف</string>
+    <string name="import_unsupported">ليس ملف PDF أو JPG أو PNG أو WEBP</string>
+    <string name="import_too_large">أكبر من 200 ميغابايت</string>
+    <string name="import_nothing">لا يوجد ملف للاستيراد</string>
 </resources>

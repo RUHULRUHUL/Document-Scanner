@@ -10,7 +10,7 @@ enum class Category(val label: Int, val icon: Int) {
 
     companion object {
         fun of(fileName: String) = when (fileName.substringAfterLast('.', "").lowercase()) {
-            "jpg", "jpeg", "png" -> IMAGE
+            "jpg", "jpeg", "png", "webp" -> IMAGE
             "txt" -> TEXT
             else -> PDF
         }

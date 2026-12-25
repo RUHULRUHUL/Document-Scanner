@@ -57,5 +57,6 @@ fun mimeTypeFor(fileName: String): String = when (fileName.substringAfterLast('.
     "txt" -> "text/plain"
     "jpg", "jpeg" -> "image/jpeg"
     "png" -> "image/png"
+    "webp" -> "image/webp"
     else -> "application/pdf"
 }

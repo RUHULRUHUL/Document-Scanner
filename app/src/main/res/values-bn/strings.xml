@@ -311,4 +311,23 @@
     <string name="sort_opened">সম্প্রতি খোলা</string>
     <string name="change_view">গ্রিড বা তালিকা</string>
     <string name="nothing_here">এখানে কিছু নেই</string>
+    <string name="choose_files">ফাইল বেছে নিন</string>
+    <string name="browse_title">ফোল্ডার ঘুরে দেখুন</string>
+    <string name="browse_note">এখানে যোগ করা ফোল্ডারগুলোই অ্যাপ দেখতে পারে। Android পুরো Download ফোল্ডার বা পুরো মেমরি কার্ড যোগ করতে দেয় না; সেগুলোর জন্য “ফাইল বেছে নিন” ব্যবহার করুন, অথবা ভেতরের কোনো ফোল্ডার যোগ করুন। সরাতে ফোল্ডার চেপে ধরুন।</string>
+    <string name="add_folder">ফোল্ডার যোগ করুন</string>
+    <string name="no_folders">এখনো কোনো ফোল্ডার যোগ করা হয়নি</string>
+    <string name="storage">স্টোরেজ</string>
+    <string name="search_folder">এই ফোল্ডারে খুঁজুন</string>
+    <string name="remove">সরান</string>
+    <string name="remove_folder_title">ফোল্ডারটি সরাবেন?</string>
+    <string name="remove_folder_message">অ্যাপ আর এটি দেখবে না। কিছুই মুছবে না।</string>
+    <string name="import_count">আনুন (%1$d)</string>
+    <string name="import_reading">ফাইল যাচাই হচ্ছে %1$d / %2$d</string>
+    <string name="import_saving">ফাইল যোগ হচ্ছে %1$d / %2$d</string>
+    <string name="imported_count">আনা হয়েছে: %1$d</string>
+    <string name="import_duplicate">আপনার ডকুমেন্টে আগেই আছে। আরেকটি কপি চাইলে টিক দিন।</string>
+    <string name="import_damaged">ফাইলটি নষ্ট</string>
+    <string name="import_unsupported">PDF, JPG, PNG বা WEBP ফাইল নয়</string>
+    <string name="import_too_large">২০০ MB-এর চেয়ে বড়</string>
+    <string name="import_nothing">আনার মতো কোনো ফাইল নেই</string>
 </resources>

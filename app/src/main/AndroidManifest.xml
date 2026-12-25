@@ -40,6 +40,40 @@
         <activity
             android:name=".ScanDetailsActivity"
             android:exported="false" />
+        <!-- Takes PDFs and pictures opened in or shared from other apps, and shows them before adding. -->
+        <activity
+            android:name=".importer.ImportActivity"
+            android:exported="true"
+            android:label="@string/tool_import">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/webp" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/webp" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/webp" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".importer.BrowseActivity"
+            android:exported="false" />
         <activity
             android:name=".LanguageSelectedActivity"
             android:exported="false" />

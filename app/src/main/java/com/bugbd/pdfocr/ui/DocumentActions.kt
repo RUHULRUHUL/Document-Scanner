@@ -41,10 +41,7 @@ class DocumentActions(private val fragment: Fragment) {
     fun open(document: ScanFile) = library.guard(listOf(document)) { view(document) }
 
     private fun showOptions(it: ScanFile) {
-            if (it.fileName.contains(".jpeg", ignoreCase = true) ||
-                it.fileName.contains(".jpg", ignoreCase = true) ||
-                it.fileName.contains(".png", ignoreCase = true)
-            ) {
+            if (Category.of(it.fileName) == Category.IMAGE) {
                 BottomSheetForImage { selectedOption ->
                     when (selectedOption) {
                         R.string.share -> shareImage(requireContext(), it.fileUrl)

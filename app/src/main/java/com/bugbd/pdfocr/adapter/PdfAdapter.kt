@@ -17,6 +17,7 @@ import com.bugbd.pdfocr.helper.Utils.Companion.formatFileSize
 import com.bugbd.pdfocr.helper.Utils.Companion.getPdfFileSizeFromUri
 import com.bugbd.pdfocr.helper.Utils.Companion.renderFirstPageFromPdfUri
 import com.bugbd.pdfocr.model.ScanFile
+import com.bugbd.pdfocr.ui.Category
 import kotlinx.coroutines.MainScope
 
 class PdfAdapter(
@@ -74,10 +75,7 @@ class PdfAdapter(
                 holder.binding.title.text = item.fileName
                 holder.binding.timeAgoTxt.text = "${Utils.timeAgo(item.time)}$readableSize"
 
-                if (item.fileName.contains(".jpeg", ignoreCase = true) ||
-                    item.fileName.contains(".jpg", ignoreCase = true) ||
-                    item.fileName.contains(".png", ignoreCase = true)
-                ) {
+                if (Category.of(item.fileName) == Category.IMAGE) {
                     holder.binding.tag.text = "Img"
                     holder.binding.pageTxt.visibility = View.GONE
                     holder.binding.icon.load(item.fileUrl) {

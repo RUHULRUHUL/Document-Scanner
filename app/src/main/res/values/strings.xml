@@ -313,4 +313,23 @@
     <string name="sort_opened">Recently opened</string>
     <string name="change_view">Grid or list</string>
     <string name="nothing_here">Nothing here</string>
+    <string name="choose_files">Choose files</string>
+    <string name="browse_title">Browse a folder</string>
+    <string name="browse_note">Only folders you add here can be seen by the app. Android does not allow adding the whole Download folder or a whole memory card; use Choose files for those, or add a folder inside them. Hold a folder to remove it.</string>
+    <string name="add_folder">Add a folder</string>
+    <string name="no_folders">No folders added yet</string>
+    <string name="storage">Storage</string>
+    <string name="search_folder">Search this folder</string>
+    <string name="remove">Remove</string>
+    <string name="remove_folder_title">Remove this folder?</string>
+    <string name="remove_folder_message">The app will no longer see it. Nothing is deleted.</string>
+    <string name="import_count">Import (%1$d)</string>
+    <string name="import_reading">Checking file %1$d of %2$d</string>
+    <string name="import_saving">Adding file %1$d of %2$d</string>
+    <string name="imported_count">Imported: %1$d</string>
+    <string name="import_duplicate">Already in your documents. Tick to add another copy.</string>
+    <string name="import_damaged">This file is damaged</string>
+    <string name="import_unsupported">Not a PDF, JPG, PNG or WEBP file</string>
+    <string name="import_too_large">Larger than 200 MB</string>
+    <string name="import_nothing">No file to import</string>
 </resources>

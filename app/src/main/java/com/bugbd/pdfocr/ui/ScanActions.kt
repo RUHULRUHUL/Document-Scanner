@@ -12,7 +12,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
@@ -28,6 +27,9 @@ import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.helper.getBarCodeFormat
 import com.bugbd.pdfocr.helper.getBarcodeResult
+import com.bugbd.pdfocr.importer.BrowseActivity
+import com.bugbd.pdfocr.importer.FileKind
+import com.bugbd.pdfocr.importer.ImportActivity
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.local_bd.ScannerDB
 import com.bugbd.pdfocr.model.ScanFile
@@ -138,7 +140,7 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
 
     // The system picker grants access to the chosen files only; no storage permission is needed.
     private val importLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) store(uris.map { it to importName(it) }, R.string.history_imported) {}
+        if (uris.isNotEmpty()) activity.startActivity(ImportActivity.intent(activity, uris))
     }
 
     private val notificationPermission =
@@ -153,7 +155,16 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
 
     fun edit(project: Project) = editorLauncher.launch(EditorActivity.intent(activity, project))
 
-    fun importFiles() = importLauncher.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
+    /** Single files through Android's picker, or by looking through a folder. */
+    fun importFiles() {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.tool_import)
+            .setItems(arrayOf(activity.getString(R.string.choose_files), activity.getString(R.string.browse_title))) { _, which ->
+                if (which == 0) importLauncher.launch(FileKind.MIME_TYPES)
+                else activity.startActivity(Intent(activity, BrowseActivity::class.java))
+            }
+            .show()
+    }
 
     fun readText() = activity.startActivity(Intent(activity, LanguageSelectedActivity::class.java))
 
@@ -175,22 +186,6 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
                 }
             }
             .addOnFailureListener { toast(R.string.scanner_unavailable) }
-    }
-
-    private fun importName(uri: Uri): String {
-        val shown = runCatching {
-            activity.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { if (it.moveToFirst()) it.getString(0) else null }
-        }.getOrNull()
-        // The name comes from another app, so it must not be able to point outside our folder.
-        val name = shown?.substringAfterLast('/')?.trim()?.trimStart('.').orEmpty().take(100)
-        val extension = when (activity.contentResolver.getType(uri)) {
-            "image/jpeg" -> "jpg"
-            "image/png" -> "png"
-            else -> "pdf"
-        }
-        val base = name.substringBeforeLast('.').ifEmpty { "Import_${System.currentTimeMillis()}" }
-        return "$base.$extension"
     }
 
     /** Copies new files into permanent storage, then lists them. One bad file does not stop the rest. */
