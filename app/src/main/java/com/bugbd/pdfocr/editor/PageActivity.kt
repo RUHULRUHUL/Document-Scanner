@@ -34,6 +34,7 @@ class PageActivity : BaseActivity() {
     private lateinit var project: Project
     private var index = 0
     private var cropping = false
+    private var erasing = false
     private var drawing: Job? = null
 
     /** Pages that a crop made here applies to, when it was opened from a selection. */
@@ -86,6 +87,14 @@ class PageActivity : BaseActivity() {
         binding.next.setOnClickListener { turn(1) }
         binding.rotate.setOnClickListener { change { it.rotated() } }
         binding.crop.setOnClickListener { setCropping(true) }
+        binding.erase.setOnClickListener { setErasing(true) }
+        binding.eraseCancel.setOnClickListener { setErasing(false) }
+        binding.eraseUndo.setOnClickListener { binding.eraseView.undo() }
+        binding.eraseDone.setOnClickListener { finishErase() }
+        binding.eraseRestore.setOnClickListener {
+            change { it.copy(erase = emptyList()) }
+            setErasing(false)
+        }
         binding.adjust.setOnClickListener { binding.adjustPanel.isVisible = !binding.adjustPanel.isVisible }
         binding.retake.setOnClickListener { launchPageScanner(scanner, 1) }
         binding.replace.setOnClickListener {
@@ -122,13 +131,14 @@ class PageActivity : BaseActivity() {
 
     private fun turn(step: Int) {
         index = (index + step).coerceIn(0, project.pages.lastIndex)
+        setErasing(false)
         setCropping(false)
     }
 
     private fun showControls() {
         binding.title.text = getString(R.string.page_of, index + 1, project.pages.size)
-        binding.previous.isInvisible = cropping || index == 0
-        binding.next.isInvisible = cropping || index == project.pages.lastIndex
+        binding.previous.isInvisible = cropping || erasing || index == 0
+        binding.next.isInvisible = cropping || erasing || index == project.pages.lastIndex
         binding.filters.check(page.filter.ordinal + 1)
         binding.strengthRow.isVisible = page.filter != Filter.ORIGINAL
         binding.strength.value = page.strength.toFloat()
@@ -136,7 +146,8 @@ class PageActivity : BaseActivity() {
         binding.contrast.value = page.contrast.toFloat()
         binding.sharpness.value = page.sharpness.toFloat()
         binding.noise.value = page.noise.toFloat()
-        binding.panel.isVisible = !cropping
+        binding.panel.isVisible = !cropping && !erasing
+        binding.erasePanel.isVisible = erasing
         binding.cropPanel.isVisible = cropping
         binding.cropAll.isVisible = targets == null && project.pages.size > 1
     }
@@ -163,6 +174,46 @@ class PageActivity : BaseActivity() {
         } catch (e: OutOfMemoryError) {
             null
         }
+    }
+
+    /** Erasing works on the uncropped original, turned the way the page is. */
+    private fun setErasing(on: Boolean) {
+        erasing = on
+        showControls()
+        binding.eraseView.clear()
+        binding.eraseView.isVisible = on
+        binding.preview.isVisible = !on
+        if (!on) return draw()
+        val edit = page
+        drawing?.cancel()
+        drawing = lifecycleScope.launch {
+            render(PageEdit(edit.file, rotation = edit.rotation, erase = edit.erase))?.let { binding.eraseView.show(it) }
+        }
+    }
+
+    private fun finishErase() {
+        val dabs = binding.eraseView.dabs
+        if (dabs.isEmpty()) return setErasing(false)
+        val rotation = page.rotation
+        // Dabs were drawn on the turned picture; store them on the original.
+        val added = ArrayList<Float>(dabs.size)
+        for (i in dabs.indices step 3) {
+            val (x, y) = rotatePoint(dabs[i], dabs[i + 1], 360 - rotation)
+            added.add(x)
+            added.add(y)
+            // The radius is a share of the width, which is the other side when turned a quarter.
+            added.add(if (rotation % 180 == 0) dabs[i + 2] else dabs[i + 2] * eraseAspect())
+        }
+        project.pages[index] = page.copy(erase = page.erase + added)
+        project.persist()
+        setErasing(false)
+    }
+
+    /** Height over width of the original. */
+    private fun eraseAspect(): Float {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(project.original(page).path, bounds)
+        return if (bounds.outWidth > 0) bounds.outHeight.toFloat() / bounds.outWidth else 1f
     }
 
     private fun setCropping(on: Boolean) {
@@ -225,7 +276,7 @@ class PageActivity : BaseActivity() {
             if (loaded == null) {
                 Utils.showToast(this@PageActivity, getString(R.string.file_unreadable))
             } else {
-                change { it.copy(file = loaded.file, crop = FULL_PAGE, rotation = 0) }
+                change { it.copy(file = loaded.file, crop = FULL_PAGE, rotation = 0, erase = emptyList()) }
             }
         }
     }

@@ -1,5 +1,12 @@
 package com.bugbd.pdfocr.ui
 
+import android.content.Context
+import androidx.activity.result.PickVisualMediaRequest
+import com.bugbd.pdfocr.smart.CameraActivity
+import com.bugbd.pdfocr.smart.CardSize
+import com.bugbd.pdfocr.smart.SmartMode
+import com.bugbd.pdfocr.smart.SmartScan
+import java.io.File
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -62,6 +69,60 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
         }
     }
 
+    // Kept across the camera screen; restored if Android rebuilds the activity meanwhile.
+    // Lazy: this class is created before the activity has a context.
+    private val smart by lazy { activity.getSharedPreferences("smart_scan", Context.MODE_PRIVATE) }
+
+    private val cameraLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val shots = it.data?.getStringArrayListExtra(CameraActivity.EXTRA_SHOTS)
+        if (it.resultCode == Activity.RESULT_OK && !shots.isNullOrEmpty()) buildSmart(shots.map(Uri::parse))
+    }
+
+    private val collageLauncher = activity.registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(9)) {
+        if (it.isNotEmpty()) buildSmart(it)
+    }
+
+    fun smartScan(mode: SmartMode) {
+        smart.edit().putString("mode", mode.name).apply()
+        when (mode) {
+            SmartMode.COLLAGE -> collageLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            SmartMode.ID_CARD -> MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.choose_card)
+                .setItems(CardSize.entries.map { activity.getString(it.label) }.toTypedArray()) { _, which ->
+                    val card = CardSize.entries[which]
+                    smart.edit().putString("card", card.name).apply()
+                    openCamera(mode, card.sides)
+                }
+                .show()
+            else -> openCamera(mode, MAX_PAGES_PER_SCAN)
+        }
+    }
+
+    private fun openCamera(mode: SmartMode, limit: Int) =
+        cameraLauncher.launch(CameraActivity.intent(activity, mode, limit))
+
+    private fun buildSmart(images: List<Uri>) {
+        val context = activity.applicationContext
+        val mode = SmartMode.valueOf(smart.getString("mode", null) ?: SmartMode.CAMERA.name)
+        val card = CardSize.valueOf(smart.getString("card", null) ?: CardSize.BANK_CARD.name)
+        activity.lifecycleScope.launch {
+            onBusy(true)
+            val project = withContext(Dispatchers.IO) {
+                try {
+                    SmartScan.build(context, mode, images, card)
+                } catch (e: Exception) {
+                    null
+                } catch (e: OutOfMemoryError) {
+                    null
+                } finally {
+                    File(context.cacheDir, CameraActivity.FOLDER).deleteRecursively()
+                }
+            }
+            onBusy(false)
+            if (project == null) toast(R.string.save_failed) else edit(project)
+        }
+    }
+
     private val editorLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) offerNotifications()
     }
@@ -83,7 +144,10 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
     private val notificationPermission =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    fun scanPdf() = activity.launchPageScanner(scanLauncher, MAX_PAGES_PER_SCAN)
+    fun scanPdf() = activity.launchPageScanner(scanLauncher, MAX_PAGES_PER_SCAN) {
+        // Phones that cannot run the scanner use the app's own camera.
+        smartScan(SmartMode.CAMERA)
+    }
 
     fun captureImage() = activity.launchPageScanner(imageLauncher, 10)
 

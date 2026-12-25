@@ -7,6 +7,8 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Asked only when the app's own camera is opened. -->
+    <uses-permission android:name="android.permission.CAMERA" />
 
 
     <application
@@ -30,6 +32,11 @@
         <activity
             android:name=".editor.PageActivity"
             android:exported="false" />
+        <activity
+            android:name=".smart.CameraActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
         <activity
             android:name=".ScanDetailsActivity"
             android:exported="false" />

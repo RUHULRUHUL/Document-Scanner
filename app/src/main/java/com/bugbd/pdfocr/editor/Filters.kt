@@ -40,6 +40,79 @@ object Filters {
             Filter.DARKEN -> gamma(pixels, 1.6)
             Filter.CONTRAST -> map(pixels, IntArray(256) { ((it - 128) * 1.6f + 128).toInt() })
             Filter.CLARITY -> clarity(pixels, width, height)
+            // Shadows and whatever shows through from the back become white paper.
+            Filter.CLEAN -> {
+                magic(pixels, width, height)
+                for (i in pixels.indices) if (lum(pixels[i]) > 170) pixels[i] = rgb(255, 255, 255)
+            }
+            // Coloured pen goes; black print, which has no colour, stays.
+            Filter.NO_INK -> {
+                magic(pixels, width, height)
+                for (i in pixels.indices) {
+                    if (colour(pixels[i]) > 60 && lum(pixels[i]) > 40 || lum(pixels[i]) > 200) pixels[i] = rgb(255, 255, 255)
+                }
+            }
+            Filter.WHITEBOARD -> {
+                magic(pixels, width, height)
+                for (i in pixels.indices) {
+                    val p = pixels[i]
+                    pixels[i] = if (lum(p) > 200 && colour(p) < 40) rgb(255, 255, 255) else {
+                        val grey = lum(p)
+                        rgb(grey + (r(p) - grey) * 8 / 5, grey + (g(p) - grey) * 8 / 5, grey + (b(p) - grey) * 8 / 5)
+                    }
+                }
+            }
+            // Softens the dot pattern of a photographed screen, then brings edges back.
+            Filter.SCREEN -> {
+                denoise(pixels, width, height, 100)
+                sharpen(pixels, width, height, 40)
+            }
+            Filter.RESTORE -> restore(pixels, width, height)
+        }
+    }
+
+    private fun colour(p: Int) = maxOf(r(p), g(p), b(p)) - minOf(r(p), g(p), b(p))
+
+    /** For faded photographs: stretches each colour on its own to undo a cast, then removes specks. */
+    private fun restore(pixels: IntArray, width: Int, height: Int) {
+        val tables = listOf(::r, ::g, ::b).map { channel ->
+            val histogram = IntArray(256)
+            for (p in pixels) histogram[channel(p)]++
+            var low = 0
+            var seen = histogram[0]
+            while (low < 255 && seen <= pixels.size / 200) seen += histogram[++low]
+            var high = 255
+            seen = histogram[255]
+            while (high > 0 && seen <= pixels.size / 200) seen += histogram[--high]
+            IntArray(256) { if (high - low < 32) it else (it - low) * 255 / (high - low) }
+        }
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            pixels[i] = rgb(tables[0][r(p)], tables[1][g(p)], tables[2][b(p)])
+        }
+        denoise(pixels, width, height, 60)
+    }
+
+    /** Paints over each dab with the paper colour found in a ring around it. */
+    fun erase(pixels: IntArray, width: Int, height: Int, dabs: List<Float>) {
+        val ring = IntArray(24)
+        for (at in 0 until dabs.size / 3) {
+            val cx = (dabs[at * 3] * width).toInt()
+            val cy = (dabs[at * 3 + 1] * height).toInt()
+            val radius = (dabs[at * 3 + 2] * width).toInt().coerceAtLeast(1)
+            for (k in ring.indices) {
+                val angle = k * 2 * Math.PI / ring.size
+                val x = (cx + Math.cos(angle) * radius * 1.6).toInt().coerceIn(0, width - 1)
+                val y = (cy + Math.sin(angle) * radius * 1.6).toInt().coerceIn(0, height - 1)
+                ring[k] = pixels[y * width + x]
+            }
+            // The paper is among the lighter samples; the darker ones are likely writing.
+            val fill = ring.sortedBy { lum(it) }[ring.size * 2 / 3]
+            for (y in maxOf(cy - radius, 0)..minOf(cy + radius, height - 1)) {
+                for (x in maxOf(cx - radius, 0)..minOf(cx + radius, width - 1)) {
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius) pixels[y * width + x] = fill
+                }
+            }
         }
     }
 

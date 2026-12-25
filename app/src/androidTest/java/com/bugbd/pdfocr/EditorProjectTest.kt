@@ -69,7 +69,8 @@ class EditorProjectTest {
         ParcelFileDescriptor.open(target, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
             PdfRenderer(descriptor).use { pdf ->
                 assertEquals(50, pdf.pageCount)
-                for (at in 0 until 40) pdf.openPage(at).use { page ->
+                // Pages that were given a filter change their grey; they end up last after reversing.
+                for (at in 0 until 50 - Filter.entries.size) pdf.openPage(at).use { page ->
                     val bitmap = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
                     page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     val level = Color.red(bitmap.getPixel(page.width / 2, page.height / 2))

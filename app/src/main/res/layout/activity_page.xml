@@ -69,6 +69,13 @@
             android:contentDescription="@string/crop"
             android:visibility="gone" />
 
+        <com.bugbd.pdfocr.editor.EraseView
+            android:id="@+id/eraseView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/erase"
+            android:visibility="gone" />
+
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/busy"
             android:layout_width="wrap_content"
@@ -250,6 +257,12 @@
                     app:icon="@drawable/ic_crop" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/erase"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/erase"
+                    app:icon="@drawable/ic_remove_svg" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/adjust"
                     style="@style/Widget.App.ToolButton"
                     android:text="@string/adjust"
@@ -324,5 +337,53 @@
                 android:text="@string/done" />
             </LinearLayout>
         </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/erasePanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="@dimen/spacing_s"
+            android:text="@string/erase_hint"
+            android:textAppearance="@style/TextAppearance.App.Caption" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/eraseCancel"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/cancel"
+                    app:icon="@drawable/baseline_close_24" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/eraseUndo"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/undo"
+                    app:icon="@drawable/ic_rotate_left" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/eraseRestore"
+                    style="@style/Widget.App.ToolButton"
+                    android:text="@string/reset"
+                    app:icon="@drawable/ic_rotate" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/eraseDone"
+                style="@style/Widget.App.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_s"
+                android:text="@string/done" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

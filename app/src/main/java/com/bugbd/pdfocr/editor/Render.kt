@@ -58,9 +58,20 @@ private fun rotate(source: Bitmap, degrees: Int): Bitmap {
     return result
 }
 
+private fun erased(source: Bitmap, dabs: List<Float>): Bitmap {
+    if (dabs.isEmpty()) return source
+    val width = source.width
+    val height = source.height
+    val pixels = IntArray(width * height)
+    source.getPixels(pixels, 0, width, 0, 0, width, height)
+    source.recycle()
+    Filters.erase(pixels, width, height, dabs)
+    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+}
+
 /** The finished page as the user sees it: cropped, rotated, filtered and adjusted. */
 fun renderPage(original: File, edit: PageEdit, maxSide: Int): Bitmap {
-    val shaped = rotate(crop(decodeOriginal(original, maxSide), edit.crop), edit.rotation)
+    val shaped = rotate(crop(erased(decodeOriginal(original, maxSide), edit.erase), edit.crop), edit.rotation)
     val width = shaped.width
     val height = shaped.height
     val pixels = IntArray(width * height)

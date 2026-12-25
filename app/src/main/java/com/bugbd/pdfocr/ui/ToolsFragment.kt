@@ -15,6 +15,7 @@ import androidx.navigation.ui.NavigationUI
 import com.bugbd.pdfocr.MainActivity
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.FragmentToolsBinding
+import com.bugbd.pdfocr.smart.SmartMode
 
 /** Every tool that works today, grouped and searchable. Unfinished ones are not listed. */
 class ToolsFragment : Fragment() {
@@ -27,7 +28,8 @@ class ToolsFragment : Fragment() {
         val main = requireActivity() as MainActivity
         val actions = main.actions
         views.appbar.tvTitle.setText(R.string.tools)
-        val tools = listOf(
+        val smart = SmartMode.entries.map { Tool(R.string.group_smart, it.icon, it.label) { actions.smartScan(it) } }
+        val basics = listOf(
             Tool(R.string.group_scan, R.drawable.pdf, R.string.tool_scan_pdf, actions::scanPdf),
             Tool(R.string.group_scan, R.drawable.ic_image_gallary, R.string.tool_capture_image, actions::captureImage),
             Tool(R.string.group_scan, R.drawable.baseline_qr_code_2_24, R.string.tool_qr_scan, actions::scanQr),
@@ -42,6 +44,8 @@ class ToolsFragment : Fragment() {
                 findNavController().navigate(R.id.scansDataFragment)
             },
         )
+
+        val tools = basics.filter { it.group == R.string.group_scan } + smart + basics.filter { it.group != R.string.group_scan }
 
         fun show(query: String) {
             views.groups.removeAllViews()

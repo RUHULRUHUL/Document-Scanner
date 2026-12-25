@@ -12,6 +12,11 @@ enum class Filter(val label: Int) {
     DARKEN(R.string.filter_darken),
     CONTRAST(R.string.filter_contrast),
     CLARITY(R.string.filter_clarity),
+    CLEAN(R.string.filter_clean),
+    NO_INK(R.string.filter_no_ink),
+    WHITEBOARD(R.string.filter_whiteboard),
+    SCREEN(R.string.filter_screen),
+    RESTORE(R.string.filter_restore),
 }
 
 /** The whole page: corners top-left, top-right, bottom-right, bottom-left as fractions of the original. */
@@ -31,11 +36,13 @@ data class PageEdit(
     val contrast: Int = 0,
     val sharpness: Int = 0,
     val noise: Int = 0,
+    /** Marks rubbed out: x, y, radius triples as fractions of the original. */
+    val erase: List<Float> = emptyList(),
 ) {
     fun rotated() = copy(rotation = (rotation + 90) % 360)
 
     fun encode() = listOf(
-        file, crop.joinToString(","), rotation, filter.name, strength, brightness, contrast, sharpness, noise
+        file, crop.joinToString(","), rotation, filter.name, strength, brightness, contrast, sharpness, noise, erase.joinToString(",")
     ).joinToString("|")
 
     companion object {
@@ -43,7 +50,8 @@ data class PageEdit(
             val f = line.split('|')
             PageEdit(
                 f[0], f[1].split(',').map { it.toFloat() }.also { require(it.size == 8) }, f[2].toInt(),
-                Filter.valueOf(f[3]), f[4].toInt(), f[5].toInt(), f[6].toInt(), f[7].toInt(), f[8].toInt()
+                Filter.valueOf(f[3]), f[4].toInt(), f[5].toInt(), f[6].toInt(), f[7].toInt(), f[8].toInt(),
+                f.getOrNull(9).orEmpty().split(',').filter { it.isNotEmpty() }.map { it.toFloat() }
             )
         }.getOrNull()
     }
