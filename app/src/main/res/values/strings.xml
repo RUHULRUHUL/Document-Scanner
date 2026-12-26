@@ -631,4 +631,5 @@
     <string name="restore_done">%1$d document(s) added, %2$d skipped</string>
     <string name="restore_not_backup">This file is not a backup from this app</string>
     <string name="restore_failed">Restore failed. Some documents may have been added; you can safely try again.</string>
+    <string name="no_internet">No internet connection</string>
 </resources>

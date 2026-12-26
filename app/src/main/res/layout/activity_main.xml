@@ -8,11 +8,12 @@
     tools:context=".MainActivity">
 
 
+    <!-- Takes no room until an ad has arrived. -->
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="50dp"
+        android:visibility="gone"
         app:adSize="BANNER"
         app:adUnitId="ca-app-pub-4595039973340099/4621566971"
         app:layout_constraintEnd_toEndOf="parent"

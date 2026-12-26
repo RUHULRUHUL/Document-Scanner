@@ -629,4 +629,5 @@
     <string name="restore_done">%1$d টি ডকুমেন্ট যোগ হয়েছে, %2$d টি বাদ</string>
     <string name="restore_not_backup">এটি এই অ্যাপের ব্যাকআপ ফাইল নয়</string>
     <string name="restore_failed">ফিরিয়ে আনা যায়নি। কিছু ডকুমেন্ট যোগ হয়ে থাকতে পারে; নিশ্চিন্তে আবার চেষ্টা করুন।</string>
+    <string name="no_internet">ইন্টারনেট সংযোগ নেই</string>
 </resources>

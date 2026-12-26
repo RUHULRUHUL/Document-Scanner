@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Asked only when the app's own camera is opened. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- To say when there is no internet. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 
     <!-- The animated back swipe crashed the tabs when a tab was tapped during it; back is a plain step instead. -->

@@ -78,6 +78,15 @@
             android:layout_height="@dimen/touch_target"
             android:text="@string/empty_trash"
             android:visibility="gone" />
+        <com.bugbd.pdfocr.ui.OfflineIcon
+            android:id="@+id/offline"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/no_internet"
+            android:src="@drawable/ic_wifi_off"
+            android:visibility="gone"
+            app:tint="@color/errorColor" />
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout

@@ -16,15 +16,19 @@ import com.bugbd.pdfocr.ext.setDarkLightThem
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
 import com.bugbd.pdfocr.ui.Category
+import com.bugbd.pdfocr.ui.Online
 import com.bugbd.pdfocr.pdf.PdfTools
 import com.bugbd.pdfocr.share.ShareTools
 import com.bugbd.pdfocr.ui.ScanActions
 import com.bugbd.pdfocr.viewmodel.HomeViewModel
+import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 
 class MainActivity : BaseActivity() {
     private val viewModel: HomeViewModel by viewModels()
     private lateinit var binding: ActivityMainBinding
+
+    private var adLoaded = false
 
     /** Scanning and importing. A field, so its result launchers are registered in time. */
     val actions = ScanActions(this) { busy -> binding.busy.isVisible = busy }
@@ -54,8 +58,27 @@ class MainActivity : BaseActivity() {
         binding.bottomNavigation.setOnItemReselectedListener { navHost.navController.popBackStack(it.itemId, false) }
         binding.scanButton.setOnClickListener { actions.scanPdf() }
         setDarkLightThem(PreferenceManager(this).get("them", "", String::class))
-        binding.adView.loadAd(AdRequest.Builder().build())
+        binding.adView.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                adLoaded = true
+                showAd()
+            }
+        }
+        loadAd()
+        Online.of(this).observe(this) { online ->
+            showAd()
+            // An ad that could not load without internet is asked for again.
+            if (online && !adLoaded) loadAd()
+        }
         if (savedInstanceState == null) offerUnsavedScan()
+    }
+
+    private fun loadAd() {
+        if (!binding.adView.isLoading) binding.adView.loadAd(AdRequest.Builder().build())
+    }
+
+    private fun showAd() {
+        binding.adView.isVisible = adLoaded && Online.of(this).value == true
     }
 
     /** A scan that was closed before saving is still on disk. */

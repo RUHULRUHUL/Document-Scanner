@@ -629,4 +629,5 @@
     <string name="restore_done">أُضيف %1$d من المستندات وتُخطّي %2$d</string>
     <string name="restore_not_backup">هذا الملف ليس نسخة احتياطية من هذا التطبيق</string>
     <string name="restore_failed">فشلت الاستعادة. ربما أُضيفت بعض المستندات، ويمكنك إعادة المحاولة بأمان.</string>
+    <string name="no_internet">لا يوجد اتصال بالإنترنت</string>
 </resources>
