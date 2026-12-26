@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.editor
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -49,7 +50,9 @@ class EditorActivity : BaseActivity() {
         lifecycleScope.launch {
             binding.busy.isVisible = true
             val added = withContext(Dispatchers.IO) {
+                val filter = AppSettings(applicationContext).scanFilter
                 pages.mapNotNull { runCatching { current.copyScan(applicationContext, it.imageUri) }.getOrNull() }
+                    .map { if (filter == null) it else it.copy(filter = filter) }
             }
             current.pages.addAll(added)
             current.persist()

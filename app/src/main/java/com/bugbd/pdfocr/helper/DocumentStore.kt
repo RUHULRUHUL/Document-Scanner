@@ -43,6 +43,9 @@ object DocumentStore {
         return file
     }
 
+    /** A free file for a new document that would like to be called [name]. */
+    fun newFile(context: Context, name: String): File = freeFile(context, name)
+
     /** Copies [source] into private storage. A failed copy leaves nothing behind. */
     fun import(context: Context, source: Uri, name: String): File {
         val target = freeFile(context, name)

@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr
 
+import androidx.core.content.ContextCompat
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -32,10 +33,12 @@ class MyApp : Application() {
         }
     }
 
+    /** The one kind of notification there is. Its on/off switch is Android's own, opened from Settings. */
     private fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name: CharSequence = getString(R.string.app_name)
-            val description = getString(R.string.app_name)
+            val localized = ContextCompat.getContextForLanguage(context)
+            val name: CharSequence = localized.getString(R.string.notify_news)
+            val description = localized.getString(R.string.notify_news_about)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(channelID, name, importance)
             channel.description = description

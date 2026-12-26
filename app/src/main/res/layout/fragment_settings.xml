@@ -10,6 +10,7 @@
         layout="@layout/appbar_layout" />
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -18,18 +19,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="40dp">
+            android:paddingBottom="96dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_xl"
-                android:layout_marginTop="@dimen/spacing_l"
-                android:layout_marginBottom="@dimen/spacing_s"
-                android:accessibilityHeading="true"
-                android:text="@string/section_appearance"
-                android:textAppearance="@style/TextAppearance.App.Caption"
-                android:textStyle="bold" />
+            <TextView style="@style/Widget.App.SectionHeader" android:text="@string/section_appearance" />
+
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
@@ -42,23 +35,121 @@
                     android:orientation="vertical">
 
                     <include android:id="@+id/themeRow" layout="@layout/setting_choice_row" />
-                    <View style="@style/Widget.App.Divider" android:layout_marginStart="@dimen/spacing_l" />
+                    <View style="@style/Widget.App.Divider" />
                     <include android:id="@+id/accentRow" layout="@layout/setting_choice_row" />
-                    <View style="@style/Widget.App.Divider" android:layout_marginStart="@dimen/spacing_l" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/textSizeRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
                     <include android:id="@+id/languageRow" layout="@layout/setting_choice_row" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <TextView
-                android:layout_width="wrap_content"
+
+            <TextView style="@style/Widget.App.SectionHeader" android:text="@string/section_scanner" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_xl"
-                android:layout_marginTop="@dimen/spacing_l"
-                android:layout_marginBottom="@dimen/spacing_s"
-                android:accessibilityHeading="true"
-                android:text="@string/section_about"
-                android:textAppearance="@style/TextAppearance.App.Caption"
-                android:textStyle="bold" />
+                android:layout_marginHorizontal="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include android:id="@+id/scanModeRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/scanFilterRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/qualityRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/nameRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/autoCaptureRow" layout="@layout/setting_switch_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/autoCropRow" layout="@layout/setting_switch_row" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView style="@style/Widget.App.SectionHeader" android:text="@string/section_text_pdf" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include android:id="@+id/ocrRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/modelsRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/pageSizeRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/compressionRow" layout="@layout/setting_choice_row" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView style="@style/Widget.App.SectionHeader" android:text="@string/section_notifications" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include android:id="@+id/newsRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/permissionRow" layout="@layout/setting_choice_row" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView style="@style/Widget.App.SectionHeader" android:text="@string/section_storage" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include android:id="@+id/spaceRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/cacheRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/trashRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/backupRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <include android:id="@+id/restoreRow" layout="@layout/setting_choice_row" />
+                    <View style="@style/Widget.App.Divider" />
+                    <LinearLayout android:id="@+id/deleteLayout" style="@style/Widget.App.Row">
+                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_delete_forever" app:tint="@color/errorColor" />
+                        <TextView style="@style/Widget.App.Row.Text" android:text="@string/clear_data" android:textColor="@color/errorColor" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView style="@style/Widget.App.SectionHeader" android:text="@string/section_about" />
+
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
@@ -97,34 +188,7 @@
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_xl"
-                android:layout_marginTop="@dimen/spacing_l"
-                android:layout_marginBottom="@dimen/spacing_s"
-                android:accessibilityHeading="true"
-                android:text="@string/section_data"
-                android:textAppearance="@style/TextAppearance.App.Caption"
-                android:textStyle="bold" />
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.App.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_m">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <LinearLayout android:id="@+id/deleteLayout" style="@style/Widget.App.Row">
-                        <ImageView style="@style/Widget.App.Row.Icon" android:src="@drawable/ic_delete_forever" app:tint="@color/errorColor" />
-                        <TextView style="@style/Widget.App.Row.Text" android:text="@string/clear_data" android:textColor="@color/errorColor" />
-                    </LinearLayout>
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Spacing scale -->
     <dimen name="spacing_xs">4dp</dimen>
     <dimen name="spacing_s">8dp</dimen>
@@ -118,5 +118,16 @@
         <item name="android:textColor">@color/tool_toggle_content</item>
         <item name="iconTint">@color/tool_toggle_content</item>
         <item name="backgroundTint">@color/tool_toggle_background</item>
+    </style>
+    <style name="Widget.App.SectionHeader" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/spacing_xl</item>
+        <item name="android:layout_marginEnd">@dimen/spacing_xl</item>
+        <item name="android:layout_marginTop">@dimen/spacing_l</item>
+        <item name="android:layout_marginBottom">@dimen/spacing_s</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.Caption</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

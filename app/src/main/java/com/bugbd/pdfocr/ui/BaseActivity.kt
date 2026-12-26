@@ -1,5 +1,9 @@
 package com.bugbd.pdfocr.ui
 
+import android.content.Context
+import android.content.res.Configuration
+import com.bugbd.pdfocr.settings.AppSettings
+import com.bugbd.pdfocr.settings.TextSize
 import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -30,6 +34,16 @@ enum class Accent(val overlay: Int, val label: Int) {
 
 abstract class BaseActivity : AppCompatActivity() {
     private var accent = Accent.TEAL
+    private var textSize = TextSize.NORMAL
+
+    override fun attachBaseContext(base: Context) {
+        textSize = AppSettings(base).textSize
+        if (textSize == TextSize.NORMAL) return super.attachBaseContext(base)
+        // On top of the size chosen for the whole phone, not instead of it.
+        val configuration = Configuration()
+        configuration.fontScale = base.resources.configuration.fontScale * textSize.scale
+        super.attachBaseContext(base.createConfigurationContext(configuration))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         accent = Accent.current(PreferenceManager(this))
@@ -40,7 +54,7 @@ abstract class BaseActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Screens left open behind Settings pick up a new accent when they come back.
-        if (accent != Accent.current(PreferenceManager(this))) recreate()
+        // Screens left open behind Settings pick up a new accent or text size when they come back.
+        if (accent != Accent.current(PreferenceManager(this)) || textSize != AppSettings(this).textSize) recreate()
     }
 }

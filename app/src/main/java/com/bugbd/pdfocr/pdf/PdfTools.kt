@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.pdf
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.text.InputType
@@ -334,7 +335,10 @@ class PdfTools(private val activity: AppCompatActivity) {
         val levels = arrayOf(R.string.pdf_small, R.string.pdf_balanced, R.string.pdf_best)
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.pdf_compress)
-            .setItems(levels.map { activity.getString(it) }.toTypedArray()) { _, which ->
+            .setSingleChoiceItems(
+                levels.map { activity.getString(it) }.toTypedArray(), AppSettings(context).compression.ordinal
+            ) { dialog, which ->
+                dialog.dismiss()
                 activity.lifecycleScope.launch {
                     val out = PdfFiles.temp(context)
                     work { PdfEngine.compress(pdf.file, Compression.entries[which], out) } ?: return@launch
@@ -365,7 +369,7 @@ class PdfTools(private val activity: AppCompatActivity) {
     }
 
     private fun imageOptions(images: List<Uri>) {
-        var size = PaperSize.A4
+        var size = AppSettings(context).pageSize
         var facing = Orientation.AUTO
         var margin = 24f
         val content = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -389,7 +393,7 @@ class PdfTools(private val activity: AppCompatActivity) {
             }
             content.addView(chips)
         }
-        group(R.string.pdf_page_size, listOf(R.string.pdf_a4, R.string.pdf_letter, R.string.pdf_fit), 0) { size = PaperSize.entries[it] }
+        group(R.string.pdf_page_size, listOf(R.string.pdf_a4, R.string.pdf_letter, R.string.pdf_fit), size.ordinal) { size = PaperSize.entries[it] }
         group(R.string.pdf_orientation, listOf(R.string.pdf_auto, R.string.pdf_portrait, R.string.pdf_landscape), 0) {
             facing = Orientation.entries[it]
         }

@@ -17,6 +17,10 @@ object LibraryRules {
         return (1..count).map { "${name.trim()} ${it.toString().padStart(digits, '0')}" }
     }
 
+    /** Whether a document trashed at [deletedAt] has stayed its [days]; with 0 days it stays for good. */
+    fun expired(deletedAt: Long, now: Long, days: Int) =
+        days > 0 && deletedAt > 0 && now - deletedAt > days * 24L * 60 * 60 * 1000
+
     /** The folder and every folder around it, nearest first. A damaged loop stops instead of hanging. */
     fun chain(folderId: Int, folders: List<Folder>): List<Folder> {
         val byId = folders.associateBy { it.id }

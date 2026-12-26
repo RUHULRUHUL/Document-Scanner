@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.ui
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.content.Context
 import androidx.activity.result.PickVisualMediaRequest
 import com.bugbd.pdfocr.smart.CameraActivity
@@ -60,7 +61,11 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
             val project = withContext(Dispatchers.IO) {
                 runCatching {
                     Project.newDraft(context).also { draft ->
-                        pages.forEach { page -> draft.pages.add(draft.copyScan(context, page.imageUri)) }
+                        val filter = AppSettings(context).scanFilter
+                        pages.forEach { page ->
+                            val copy = draft.copyScan(context, page.imageUri)
+                            draft.pages.add(if (filter == null) copy else copy.copy(filter = filter))
+                        }
                         draft.persist()
                     }
                 }.getOrNull()
@@ -110,7 +115,8 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
             onBusy(true)
             val project = withContext(Dispatchers.IO) {
                 try {
-                    SmartScan.build(context, mode, images, card)
+                    val settings = AppSettings(context)
+                    SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter)
                 } catch (e: Exception) {
                     null
                 } catch (e: OutOfMemoryError) {
@@ -132,7 +138,8 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
         if (it.resultCode != Activity.RESULT_OK) return@registerForActivityResult
         val pages = GmsDocumentScanningResult.fromActivityResultIntent(it.data)?.pages ?: return@registerForActivityResult
         val time = System.currentTimeMillis()
-        store(pages.mapIndexed { i, page -> page.imageUri to "IMG_${time}_${i + 1}.jpeg" }, R.string.history_scanned_image) { file ->
+        val name = AppSettings.scanName(AppSettings(activity).namePrefix, time, "jpeg")
+        store(pages.map { it.imageUri to name }, R.string.history_scanned_image) { file ->
             Utils.saveImageToGallery(activity, file)
         }
     }
@@ -145,9 +152,13 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
     private val notificationPermission =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    fun scanPdf() = activity.launchPageScanner(scanLauncher, MAX_PAGES_PER_SCAN) {
-        // Phones that cannot run the scanner use the app's own camera.
-        smartScan(SmartMode.CAMERA)
+    /** The Scan button: the document scanner, or the mode chosen in Settings. */
+    fun scanPdf() {
+        AppSettings(activity).scanMode?.let { return smartScan(it) }
+        activity.launchPageScanner(scanLauncher, MAX_PAGES_PER_SCAN) {
+            // Phones that cannot run the scanner use the app's own camera.
+            smartScan(SmartMode.CAMERA)
+        }
     }
 
     fun captureImage() = activity.launchPageScanner(imageLauncher, 10)

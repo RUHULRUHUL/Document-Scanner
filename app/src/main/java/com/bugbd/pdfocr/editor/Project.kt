@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.editor
 
+import com.bugbd.pdfocr.settings.ImageQuality
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -46,7 +47,7 @@ class Project private constructor(val folder: File, val pages: MutableList<PageE
     }
 
     /** Writes the finished pages to [target] one at a time; the old file stays until the new one is whole. */
-    fun export(target: File, onPage: (Int) -> Unit = {}) {
+    fun export(target: File, quality: ImageQuality = ImageQuality.STANDARD, onPage: (Int) -> Unit = {}) {
         check(pages.isNotEmpty()) { "No pages" }
         target.parentFile?.mkdirs()
         val partial = File(target.path + ".part")
@@ -56,9 +57,9 @@ class Project private constructor(val folder: File, val pages: MutableList<PageE
                 val bytes = java.io.ByteArrayOutputStream()
                 pages.forEachIndexed { index, page ->
                     onPage(index + 1)
-                    val bitmap = renderPage(original(page), page, EXPORT_SIDE)
+                    val bitmap = renderPage(original(page), page, quality.side)
                     bytes.reset()
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, bytes)
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, quality.jpeg, bytes)
                     val height = (A4_WIDTH_PT.toLong() * bitmap.height / bitmap.width).toInt().coerceAtLeast(1)
                     writer.addPage(bytes.toByteArray(), bitmap.width, bitmap.height, A4_WIDTH_PT, height, emptyList())
                     bitmap.recycle()

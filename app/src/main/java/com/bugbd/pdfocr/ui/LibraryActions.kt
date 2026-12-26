@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.ui
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -134,7 +135,12 @@ class LibraryActions(private val fragment: Fragment) {
     fun trash(documents: List<ScanFile>, onDone: () -> Unit = {}) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.trash_title)
-            .setMessage(context.getString(R.string.trash_message, documents.size, LibraryStore.TRASH_DAYS))
+            .setMessage(
+                AppSettings(context).trashDays.let { days ->
+                    if (days == 0) context.getString(R.string.trash_message_kept, documents.size)
+                    else context.getString(R.string.trash_message, documents.size, days)
+                }
+            )
             .setPositiveButton(R.string.move_to_trash) { _, _ ->
                 launch {
                     store.trash(documents)
@@ -238,7 +244,12 @@ class LibraryActions(private val fragment: Fragment) {
     private fun deleteFolder(folder: Folder) {
         MaterialAlertDialogBuilder(context)
             .setTitle(folder.name)
-            .setMessage(context.getString(R.string.delete_folder_message, LibraryStore.TRASH_DAYS))
+            .setMessage(
+                AppSettings(context).trashDays.let { days ->
+                    if (days == 0) context.getString(R.string.delete_folder_message_kept)
+                    else context.getString(R.string.delete_folder_message, days)
+                }
+            )
             .setPositiveButton(R.string.delete) { _, _ -> launch { store.deleteFolder(folder) } }
             .setNegativeButton(R.string.cancel, null)
             .show()

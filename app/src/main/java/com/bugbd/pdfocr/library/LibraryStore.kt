@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.library
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.content.Context
 import androidx.core.net.toUri
 import com.bugbd.pdfocr.editor.Project
@@ -55,8 +56,12 @@ class LibraryStore(private val context: Context, private val database: ScannerDB
         }
     }
 
-    suspend fun purge(now: Long = System.currentTimeMillis()) =
-        deleteForever(dao.allScanFiles().filter { it.deletedAt > 0 && now - it.deletedAt > TRASH_MILLIS })
+    /** Deletes what has been in the Trash longer than [days]; 0 deletes nothing. */
+    suspend fun purge(now: Long = System.currentTimeMillis(), days: Int = AppSettings(context).trashDays) =
+        deleteForever(expired(now, days))
+
+    suspend fun expired(now: Long, days: Int): List<ScanFile> =
+        dao.allScanFiles().filter { LibraryRules.expired(it.deletedAt, now, days) }
 
     /** Full copies, including the pages that can be edited. Returns how many could be copied. */
     suspend fun copy(documents: List<ScanFile>, folderId: Int): Int = withContext(Dispatchers.IO) {
@@ -95,10 +100,5 @@ class LibraryStore(private val context: Context, private val database: ScannerDB
             )
         }
         folders.filter { it.id in inside }.forEach { dao.deleteFolder(it) }
-    }
-
-    companion object {
-        const val TRASH_DAYS = 30
-        private const val TRASH_MILLIS = TRASH_DAYS * 24L * 60 * 60 * 1000
     }
 }

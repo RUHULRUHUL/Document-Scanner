@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.smart
 
+import com.bugbd.pdfocr.editor.Filter
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -22,7 +23,11 @@ private const val DETECT_SIDE = 240
 
 /** Turns the pictures of a smart scan into the pages of a new draft. */
 object SmartScan {
-    fun build(context: Context, mode: SmartMode, images: List<Uri>, card: CardSize = CardSize.BANK_CARD): Project {
+    /** [filter] replaces the look of a plain camera scan; the other modes keep the look made for them. */
+    fun build(
+        context: Context, mode: SmartMode, images: List<Uri>, card: CardSize = CardSize.BANK_CARD,
+        autoCrop: Boolean = true, filter: Filter? = null
+    ): Project {
         val project = Project.newDraft(context)
         try {
             val shots = images.map { project.copyImage(context, it) }
@@ -32,9 +37,9 @@ object SmartScan {
                 SmartMode.BOOK -> shots.flatMap { splitBook(project, it) }
                 // A photograph keeps its edges; everything else is cut to the page found in it.
                 SmartMode.PHOTO -> shots
-                else -> shots.map { it.copy(crop = findPage(project, it) ?: FULL_PAGE) }
+                else -> if (autoCrop) shots.map { it.copy(crop = findPage(project, it) ?: FULL_PAGE) } else shots
             }
-            project.pages.addAll(pages.map { it.copy(filter = mode.filter) })
+            project.pages.addAll(pages.map { it.copy(filter = filter?.takeIf { mode == SmartMode.CAMERA } ?: mode.filter) })
             project.persist()
             return project
         } catch (e: Throwable) {

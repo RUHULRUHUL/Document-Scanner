@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.editor
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.app.Application
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -49,9 +50,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val documentId = project.folder.name.removePrefix("doc-").toIntOrNull()
         val existing = documentId?.let { dao.scanFile(it) }
         val kept = existing?.let { DocumentStore.fileFor(context, it.fileUrl) }
-        val target = kept ?: File(DocumentStore.folder(context), "PDF_${System.currentTimeMillis()}.pdf")
+        val settings = AppSettings(context)
+        val target = kept ?: settings.newScanFile(context, "pdf")
         withContext(Dispatchers.IO) {
-            project.export(target) { page -> state.postValue(SaveState.Saving(page, project.pages.size)) }
+            project.export(target, settings.imageQuality) { page -> state.postValue(SaveState.Saving(page, project.pages.size)) }
         }
         val time = Utils.getCurrentTimeMills()
         val url = DocumentStore.uriFor(context, target).toString()

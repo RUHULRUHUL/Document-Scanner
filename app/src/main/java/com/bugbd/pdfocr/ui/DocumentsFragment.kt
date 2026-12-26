@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.ui
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -302,7 +303,7 @@ class DocumentsFragment : Fragment() {
         views.loading.isVisible = false
         views.notice.isVisible = trash || library.unreadable > 0
         views.notice.text =
-            if (trash) getString(R.string.trash_note, LibraryStore.TRASH_DAYS)
+            if (trash) trashNote(requireContext())
             else getString(R.string.unreadable_documents, library.unreadable)
         views.emptyState.root.isVisible = items.isEmpty()
         val empty = plain && folder == null
@@ -321,4 +322,9 @@ class DocumentsFragment : Fragment() {
         const val KEY_SORT = "sort"
         const val KEY_GRID = "grid"
     }
+}
+
+private fun trashNote(context: android.content.Context): String {
+    val days = AppSettings(context).trashDays
+    return if (days == 0) context.getString(R.string.trash_note_kept) else context.getString(R.string.trash_note, days)
 }

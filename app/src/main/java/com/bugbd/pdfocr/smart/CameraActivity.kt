@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.smart
 
+import com.bugbd.pdfocr.settings.AppSettings
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -262,7 +263,7 @@ class CameraActivity : BaseActivity() {
         private const val EXTRA_MODE = "mode"
         private const val EXTRA_LIMIT = "limit"
         private const val KEY_SHOTS = "shots"
-        private const val KEY_AUTO = "auto_capture"
+        private const val KEY_AUTO = AppSettings.AUTO_CAPTURE
         private const val NOTICE_MILLIS = 2000L
 
         fun intent(context: Context, mode: SmartMode, limit: Int): Intent =
