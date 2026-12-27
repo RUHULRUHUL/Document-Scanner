@@ -36,6 +36,8 @@ android {
             )
             isDebuggable = false
             isJniDebuggable = false
+            // ARM only: practically every phone. Intel copies of the translation library add 14 MB to the upload.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
     // The app's own languages only, not the 80 or so that the libraries bring.
