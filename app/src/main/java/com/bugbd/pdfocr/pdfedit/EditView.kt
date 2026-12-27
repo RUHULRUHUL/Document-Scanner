@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
+import androidx.core.graphics.ColorUtils
 import com.bugbd.pdfocr.convert.Box
 import com.google.android.material.color.MaterialColors
 import kotlin.math.hypot
@@ -47,10 +48,15 @@ class EditView @JvmOverloads constructor(context: Context, attributes: Attribute
     private val painter = MarkPainter()
     private val paper = Paint(Paint.FILTER_BITMAP_FLAG)
     private val accent = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
+
+    /** The app color for lines on the page. Paper is white in both themes, so a pale one gives way to its deep shade. */
+    private val active =
+        if (ColorUtils.calculateContrast(accent, Color.WHITE) >= 4.5) accent
+        else MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimaryContainer)
     private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * density
-        color = ACTIVE
+        color = active
     }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -141,7 +147,7 @@ class EditView @JvmOverloads constructor(context: Context, attributes: Attribute
         for ((x, y) in corners(area).values) {
             dot.color = Color.WHITE
             canvas.drawCircle(x, y, 8 * density, dot)
-            dot.color = ACTIVE
+            dot.color = active
             canvas.drawCircle(x, y, 6 * density, dot)
         }
     }
@@ -350,8 +356,5 @@ class EditView @JvmOverloads constructor(context: Context, attributes: Attribute
 
     private companion object {
         const val DRAFT = -1L
-
-        /** Shown on white paper in both themes, so it is not taken from the theme. */
-        val ACTIVE = Color.rgb(0, 103, 122)
     }
 }

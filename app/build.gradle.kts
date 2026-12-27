@@ -15,8 +15,8 @@ android {
         applicationId = "com.bugbd.pdfocr"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.1.6"
+        versionCode = 7
+        versionName = "1.2.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -37,6 +37,14 @@ android {
             isDebuggable = false
             isJniDebuggable = false
         }
+    }
+    // The app's own languages only, not the 80 or so that the libraries bring.
+    androidResources {
+        localeFilters += listOf("en", "bn", "ar")
+    }
+    // Tables for certificate-locked PDFs, which the app does not open. About 4 MB.
+    packaging {
+        resources.excludes += "org/bouncycastle/**"
     }
     // All app languages ship in every install, so switching inside the app works.
     bundle {

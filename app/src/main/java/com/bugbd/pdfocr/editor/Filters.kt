@@ -1,5 +1,7 @@
 package com.bugbd.pdfocr.editor
 
+import kotlin.math.abs
+
 /**
  * Image processing on plain ARGB pixel arrays, so it can be tested without a device. Every function
  * returns opaque pixels. Sizes that matter visually scale with the image, so that the small preview
@@ -161,12 +163,21 @@ object Filters {
         val block = (maxOf(width, height) / 40).coerceAtLeast(8)
         val columns = (width + block - 1) / block
         val rows = (height + block - 1) / block
-        val paper = IntArray(columns * rows)
+        val brightest = IntArray(columns * rows)
         for (y in 0 until height) for (x in 0 until width) {
             val cell = (y / block) * columns + x / block
-            val value = lum(pixels[y * width + x])
-            if (value > paper[cell]) paper[cell] = value
+            val p = pixels[y * width + x]
+            if (lum(p) > lum(brightest[cell])) brightest[cell] = p
         }
+        // How much of each cell is about that bright: a mere sliver is the blurred edge of something else.
+        val near = IntArray(brightest.size)
+        val size = IntArray(brightest.size)
+        for (y in 0 until height) for (x in 0 until width) {
+            val cell = (y / block) * columns + x / block
+            size[cell]++
+            if (lum(pixels[y * width + x]) * 100 >= lum(brightest[cell]) * 85) near[cell]++
+        }
+        val paper = paperLight(brightest, BooleanArray(size.size) { near[it] * 5 >= size[it] }, columns, rows)
         for (y in 0 until height) {
             val gy = (y.toFloat() / block - 0.5f).coerceIn(0f, rows - 1f)
             val y0 = gy.toInt()
@@ -194,6 +205,73 @@ object Filters {
                 )
             }
         }
+    }
+
+    /**
+     * The light falling on the paper in each cell, from the brightest pixel found there. A cell inside
+     * a dark or coloured area holds no paper, so it takes its light from the paper around it: lifting
+     * such an area by its own brightness would leave pale patches in it.
+     */
+    private fun paperLight(brightest: IntArray, solid: BooleanArray, columns: Int, rows: Int): FloatArray {
+        val light = FloatArray(brightest.size) { lum(brightest[it]).toFloat() }
+        val reference = light.sorted()[(light.size - 1) * 9 / 10].coerceAtLeast(1f)
+        fun red(cell: Int) = r(brightest[cell]) / light[cell].coerceAtLeast(1f)
+        fun blue(cell: Int) = b(brightest[cell]) / light[cell].coerceAtLeast(1f)
+        val bright = light.indices.filter { light[it] >= reference * 0.75f }
+        val paperRed = bright.map(::red).sorted()[bright.size / 2]
+        val paperBlue = bright.map(::blue).sorted()[bright.size / 2]
+
+        fun neighbours(cell: Int) = buildList(4) {
+            if (cell % columns > 0) add(cell - 1)
+            if (cell % columns < columns - 1) add(cell + 1)
+            if (cell >= columns) add(cell - columns)
+            if (cell < columns * (rows - 1)) add(cell + columns)
+        }
+
+        fun offTint(cell: Int) = abs(red(cell) - paperRed) + abs(blue(cell) - paperBlue)
+        // Two cells each way, to see past the blurred edge of a printed area to the paper beyond it.
+        fun brightestAround(cell: Int): Float {
+            var best = 0f
+            for (y in maxOf(cell / columns - 2, 0)..minOf(cell / columns + 2, rows - 1)) {
+                for (x in maxOf(cell % columns - 2, 0)..minOf(cell % columns + 2, columns - 1)) {
+                    best = maxOf(best, light[y * columns + x])
+                }
+            }
+            return best
+        }
+
+        // Paper has the tint of the page and is not much darker than its brightest parts.
+        val known = BooleanArray(light.size) { solid[it] && light[it] >= reference * 0.4f && offTint(it) < 0.3f }
+        // A shadow deepens step by step, where print starts at an edge, so follow the paper into the dark.
+        val queue = ArrayDeque(known.indices.filter { known[it] })
+        while (queue.isNotEmpty()) {
+            val from = queue.removeFirst()
+            for (to in neighbours(from)) {
+                if (!known[to] && solid[to] && offTint(to) < 0.4f && light[to] >= brightestAround(to) * 0.65f) {
+                    known[to] = true
+                    queue.add(to)
+                }
+            }
+        }
+
+        // Fill the rest inwards from the paper, then even it out so that no step shows.
+        val gaps = known.indices.filter { !known[it] }
+        if (gaps.size == light.size) return light
+        val filled = known.copyOf()
+        var left = gaps
+        while (left.isNotEmpty()) {
+            val layer = left.mapNotNull { cell ->
+                neighbours(cell).filter { filled[it] }.takeIf { it.isNotEmpty() }
+                    ?.let { around -> cell to around.map { light[it] }.average().toFloat() }
+            }
+            for ((cell, value) in layer) {
+                light[cell] = value
+                filled[cell] = true
+            }
+            left = left.filter { !filled[it] }
+        }
+        repeat(30) { for (cell in gaps) light[cell] = neighbours(cell).map { light[it] }.average().toFloat() }
+        return light
     }
 
     /** Running sums of brightness, so the average of any rectangle costs four lookups. */
