@@ -3,6 +3,7 @@ package com.bugbd.pdfocr.editor
 import com.bugbd.pdfocr.settings.ImageQuality
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.net.Uri
 import com.bugbd.pdfocr.ocr.SearchablePdfWriter
 import com.bugbd.pdfocr.ocr.openPageSource
@@ -38,9 +39,15 @@ class Project private constructor(val folder: File, val pages: MutableList<PageE
     }
 
     /** Stores a picture from the gallery, turned upright and no larger than a page needs. */
-    fun copyImage(context: Context, source: Uri): PageEdit {
+    fun copyImage(context: Context, source: Uri, layFlat: Boolean = false): PageEdit {
         val name = "${UUID.randomUUID()}.jpg"
-        val bitmap = openPageSource(context.contentResolver, source).use { it.load(0).bitmap }
+        var bitmap = openPageSource(context.contentResolver, source).use { it.load(0).bitmap }
+        // Taken with the phone held sideways, its top to the left, so the right edge belongs on top.
+        if (layFlat && bitmap.height > bitmap.width) {
+            val turned = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(270f) }, true)
+            bitmap.recycle()
+            bitmap = turned
+        }
         File(folder, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
         bitmap.recycle()
         return PageEdit(name)

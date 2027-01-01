@@ -201,7 +201,12 @@
     <string name="hint_document">اضغط على الزر لمسح المستند ضوئيًا</string>
     <string name="hint_id_front">ضع الوجه الأمامي داخل الإطار</string>
     <string name="hint_id_back">اقلبها وضع الوجه الخلفي داخل الإطار</string>
-    <string name="hint_book">ضع الصفحتين المفتوحتين داخل الإطار</string>
+    <string name="hint_book">أمسك الهاتف بشكل جانبي وضع طية الكتاب على الخط</string>
+    <string name="hint_book_single">ضع صفحة واحدة داخل الزوايا</string>
+    <string name="book_single">صفحة واحدة</string>
+    <string name="book_double">صفحتان</string>
+    <string name="page_left">الصفحة اليسرى</string>
+    <string name="page_right">الصفحة اليمنى</string>
     <string name="card_bank">بطاقة مصرفية أو هوية وطنية</string>
     <string name="card_license">رخصة قيادة</string>
     <string name="card_passport">جواز سفر</string>

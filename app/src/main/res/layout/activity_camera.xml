@@ -159,6 +159,45 @@
             app:strokeColor="@color/orientation_stroke" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/spread"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_l"
+        android:layout_marginVertical="@dimen/spacing_s"
+        android:visibility="gone"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/spreadSingle"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/book_single"
+            android:textColor="@color/orientation_content"
+            app:backgroundTint="@color/orientation_fill"
+            app:icon="@drawable/ic_page_single"
+            app:iconTint="@color/orientation_content"
+            app:strokeColor="@color/orientation_stroke" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/spreadDouble"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/book_double"
+            android:textColor="@color/orientation_content"
+            app:backgroundTint="@color/orientation_fill"
+            app:icon="@drawable/ic_book"
+            app:iconTint="@color/orientation_content"
+            app:strokeColor="@color/orientation_stroke" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
     <HorizontalScrollView
         android:id="@+id/modeScroll"
         android:layout_width="match_parent"

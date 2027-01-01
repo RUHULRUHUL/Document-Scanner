@@ -61,7 +61,8 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
             shots.map(Uri::parse),
             SmartMode.entries[data.getIntExtra(CameraActivity.EXTRA_MODE, 0)],
             CardSize.entries[data.getIntExtra(CameraActivity.EXTRA_CARD, 0)],
-            data.getBooleanExtra(CameraActivity.EXTRA_VERTICAL, false)
+            data.getBooleanExtra(CameraActivity.EXTRA_VERTICAL, false),
+            data.getBooleanExtra(CameraActivity.EXTRA_TWO_PAGES, true)
         )
     }
 
@@ -93,10 +94,11 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
     }
 
     private fun buildSmart(
-        images: List<Uri>, mode: SmartMode, card: CardSize = CardSize.BANK_CARD, vertical: Boolean = false
+        images: List<Uri>, mode: SmartMode, card: CardSize = CardSize.BANK_CARD, vertical: Boolean = false,
+        twoPages: Boolean = true
     ) = buildDraft { context ->
         val settings = AppSettings(context)
-        SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter, vertical)
+        SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter, vertical, twoPages)
     }
 
     private fun buildDraft(build: (Context) -> Project) {

@@ -68,6 +68,33 @@ class SmartScanTest {
         project.delete()
     }
 
+    @Test fun sidewaysCameraShotOfABookIsTurnedBeforeItIsSplit() {
+        // As the camera saves it: upright, with the left page in the upper half.
+        val shot = File(context.cacheDir, "smart-sideways.jpg")
+        val bitmap = Bitmap.createBitmap(1200, 1600, Bitmap.Config.ARGB_8888)
+        Canvas(bitmap).apply {
+            drawColor(Color.rgb(40, 40, 40))
+            drawRect(120f, 160f, 1080f, 800f, Paint().apply { color = Color.rgb(240, 240, 240) })
+            drawRect(120f, 800f, 1080f, 1440f, Paint().apply { color = Color.rgb(190, 190, 190) })
+        }
+        shot.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        bitmap.recycle()
+
+        val two = SmartScan.build(context, SmartMode.BOOK, listOf(shot.toUri()))
+        val shades = two.pages.map {
+            val page = renderPage(two.original(it), it.copy(filter = com.bugbd.pdfocr.editor.Filter.ORIGINAL), 800)
+            Color.red(page.getPixel(page.width / 2, page.height / 2))
+        }
+        assertEquals(2, shades.size)
+        assertEquals(240f, shades[0].toFloat(), 12f)
+        assertEquals(190f, shades[1].toFloat(), 12f)
+        two.delete()
+
+        val one = SmartScan.build(context, SmartMode.BOOK, listOf(shot.toUri()), twoPages = false)
+        assertEquals(1, one.pages.size)
+        one.delete()
+    }
+
     @Test fun bookBecomesTwoPagesAndCollageBecomesOne() {
         val book = SmartScan.build(context, SmartMode.BOOK, listOf(photo("book", 1600, 1200)))
         assertEquals(2, book.pages.size)

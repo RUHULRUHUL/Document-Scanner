@@ -201,7 +201,12 @@
     <string name="hint_document">ডকুমেন্ট স্ক্যান করতে বোতামে চাপ দিন</string>
     <string name="hint_id_front">সামনের দিক বক্সের ভেতরে রাখুন</string>
     <string name="hint_id_back">উল্টে পেছনের দিক বক্সের ভেতরে রাখুন</string>
-    <string name="hint_book">খোলা দুই পাতা ফ্রেমে রাখুন</string>
+    <string name="hint_book">ফোন কাত করে ধরুন, বইয়ের ভাঁজ দাগের উপর রাখুন</string>
+    <string name="hint_book_single">একটি পাতা কোণগুলোর ভেতরে রাখুন</string>
+    <string name="book_single">এক পাতা</string>
+    <string name="book_double">দুই পাতা</string>
+    <string name="page_left">বাম পাতা</string>
+    <string name="page_right">ডান পাতা</string>
     <string name="card_bank">ব্যাংক বা জাতীয় পরিচয়পত্র</string>
     <string name="card_license">ড্রাইভিং লাইসেন্স</string>
     <string name="card_passport">পাসপোর্ট</string>

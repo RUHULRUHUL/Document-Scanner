@@ -67,6 +67,8 @@ class CameraActivity : BaseActivity() {
     private var mode = SmartMode.CAMERA
     private var card = CardSize.BANK_CARD
     private var vertical = false
+    /** A book is scanned two facing pages at a time, or one by one. */
+    private var twoPages = true
     private var cardSheet: BottomSheetDialog? = null
     /** True from asking for the Play services scanner until it closes. */
     private var scanning = false
@@ -127,6 +129,7 @@ class CameraActivity : BaseActivity() {
         mode = SmartMode.entries[savedInstanceState?.getInt(EXTRA_MODE) ?: intent.getIntExtra(EXTRA_MODE, 0)]
         card = CardSize.entries[savedInstanceState?.getInt(EXTRA_CARD) ?: 0]
         vertical = savedInstanceState?.getBoolean(EXTRA_VERTICAL) ?: false
+        twoPages = savedInstanceState?.getBoolean(EXTRA_TWO_PAGES) ?: true
         ownDocument = savedInstanceState?.getBoolean(KEY_OWN_DOCUMENT) ?: false
         addModes()
         showMode()
@@ -142,6 +145,13 @@ class CameraActivity : BaseActivity() {
         if (mode == SmartMode.ID_CARD && savedInstanceState == null) binding.root.post { chooseCard() }
         binding.gallery.setOnClickListener {
             gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        binding.spread.addOnButtonCheckedListener { _, id, checked ->
+            val both = id == R.id.spreadDouble
+            if (!checked || both == twoPages) return@addOnButtonCheckedListener
+            twoPages = both
+            automatic.next()
+            showProgress()
         }
         val preferences = PreferenceManager(this)
         auto = preferences.get(KEY_AUTO, true, Boolean::class)
@@ -193,6 +203,7 @@ class CameraActivity : BaseActivity() {
         outState.putInt(EXTRA_MODE, mode.ordinal)
         outState.putInt(EXTRA_CARD, card.ordinal)
         outState.putBoolean(EXTRA_VERTICAL, vertical)
+        outState.putBoolean(EXTRA_TWO_PAGES, twoPages)
         outState.putBoolean(KEY_OWN_DOCUMENT, ownDocument)
     }
 
@@ -260,6 +271,8 @@ class CameraActivity : BaseActivity() {
         // A passport page is always wider than it is tall.
         binding.orientation.isVisible = mode == SmartMode.ID_CARD && card.sides == 2
         binding.orientation.check(if (vertical) R.id.cardVertical else R.id.cardHorizontal)
+        binding.spread.isVisible = mode == SmartMode.BOOK
+        binding.spread.check(if (twoPages) R.id.spreadDouble else R.id.spreadSingle)
         binding.modeScroll.post {
             val item = binding.modes.getChildAt(mode.ordinal)
             binding.modeScroll.smoothScrollTo(item.left - (binding.modeScroll.width - item.width) / 2, 0)
@@ -320,6 +333,10 @@ class CameraActivity : BaseActivity() {
             if (!idCard) null else if (vertical) 1 / card.ratio else card.ratio,
             if (idCard) getString(if (shots.isEmpty()) R.string.side_front else R.string.side_back) else ""
         )
+        binding.outline.book(
+            if (mode == SmartMode.BOOK) twoPages else null, getString(R.string.page_left), getString(R.string.page_right)
+        )
+        for (i in 0 until binding.spread.childCount) binding.spread.getChildAt(i).isEnabled = shots.isEmpty()
         binding.captured.isVisible = waiting
         if (waiting) {
             binding.capturedImage.load(Uri.parse(shots.last()))
@@ -333,7 +350,13 @@ class CameraActivity : BaseActivity() {
                 waiting -> getString(R.string.place_next_page)
                 idCard && shots.size == 1 -> getString(R.string.hint_id_back)
                 shots.isNotEmpty() -> getString(R.string.ready_for_page, shots.size + 1)
-                else -> getString(if (handedOver) R.string.hint_document else mode.hint)
+                else -> getString(
+                    when {
+                        handedOver -> R.string.hint_document
+                        mode == SmartMode.BOOK && !twoPages -> R.string.hint_book_single
+                        else -> mode.hint
+                    }
+                )
             }
         )
         binding.done.isVisible = shots.isNotEmpty() && limit > 1
@@ -460,6 +483,7 @@ class CameraActivity : BaseActivity() {
             Intent().putStringArrayListExtra(EXTRA_SHOTS, shots)
                 .putExtra(EXTRA_MODE, mode.ordinal).putExtra(EXTRA_CARD, card.ordinal)
                 .putExtra(EXTRA_VERTICAL, vertical).putExtra(EXTRA_SCANNED, scanned)
+                .putExtra(EXTRA_TWO_PAGES, twoPages)
         )
         finish()
     }
@@ -471,6 +495,7 @@ class CameraActivity : BaseActivity() {
         const val EXTRA_CARD = "card"
         const val EXTRA_VERTICAL = "vertical"
         const val EXTRA_SCANNED = "scanned"
+        const val EXTRA_TWO_PAGES = "twoPages"
         private const val COLLAGE_LIMIT = 9
         private const val KEY_SHOTS = "shots"
         private const val KEY_OWN_DOCUMENT = "ownDocument"

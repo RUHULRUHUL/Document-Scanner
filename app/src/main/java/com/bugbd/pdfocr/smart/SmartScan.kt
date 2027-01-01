@@ -15,6 +15,7 @@ import com.bugbd.pdfocr.editor.decodeOriginal
 import com.bugbd.pdfocr.editor.renderPage
 import java.io.File
 import java.util.UUID
+import kotlin.math.abs
 
 private const val SHEET_WIDTH = 1654
 private const val SHEET_HEIGHT = 2339
@@ -22,17 +23,22 @@ private const val PX_PER_MM = SHEET_WIDTH / 210f
 private const val DETECT_SIDE = 240
 private const val BOX_MARGIN = 0.08f
 private const val CARD = "card.txt"
+private const val FOLD_SLACK = 0.05f
+private const val PAGE_REACH = 0.2f
 
 /** Turns the pictures of a smart scan into the pages of a new draft. */
 object SmartScan {
     /** [filter] replaces the look of a plain camera scan; the other modes keep the look made for them. */
     fun build(
         context: Context, mode: SmartMode, images: List<Uri>, card: CardSize = CardSize.BANK_CARD,
-        autoCrop: Boolean = true, filter: Filter? = null, vertical: Boolean = false
+        autoCrop: Boolean = true, filter: Filter? = null, vertical: Boolean = false, twoPages: Boolean = true
     ): Project {
         val project = Project.newDraft(context)
         try {
-            val shots = images.map { project.copyImage(context, it) }
+            val spread = mode == SmartMode.BOOK && twoPages
+            // Only the app camera's pictures are files; those of an open book were taken sideways.
+            val shots = images.map { project.copyImage(context, it, layFlat = spread && it.scheme == "file") }
+            fun cut() = if (autoCrop) shots.map { it.copy(crop = findPage(project, it) ?: FULL_PAGE) } else shots
             val pages = when (mode) {
                 // Each side stays a page of its own, to be edited, until joinCard puts them on the sheet.
                 SmartMode.ID_CARD -> shots.mapIndexed { at, shot ->
@@ -40,10 +46,12 @@ object SmartScan {
                     shot.copy(crop = findCard(project, shot, ratio, images[at].scheme == "file"))
                 }
                 SmartMode.COLLAGE -> listOf(collage(project, shots))
-                SmartMode.BOOK -> shots.flatMap { splitBook(project, it) }
+                SmartMode.BOOK ->
+                    if (spread) shots.flatMapIndexed { at, shot -> splitBook(project, shot, images[at].scheme == "file") }
+                    else cut()
                 // A photograph keeps its edges; everything else is cut to the page found in it.
                 SmartMode.PHOTO -> shots
-                else -> if (autoCrop) shots.map { it.copy(crop = findPage(project, it) ?: FULL_PAGE) } else shots
+                else -> cut()
             }
             project.pages.addAll(pages.map { it.copy(filter = filter?.takeIf { mode == SmartMode.CAMERA } ?: mode.filter) })
             project.persist()
@@ -70,11 +78,17 @@ object SmartScan {
     }
 
     /** One picture of an open book becomes a left page and a right page sharing the same original. */
-    private fun splitBook(project: Project, shot: PageEdit): List<PageEdit> {
-        val c = findPage(project, shot) ?: FULL_PAGE
+    private fun splitBook(project: Project, shot: PageEdit, fromCamera: Boolean): List<PageEdit> {
+        var c = findPage(project, shot) ?: FULL_PAGE
         val small = decodeOriginal(project.original(shot), DETECT_SIDE)
-        val at = Detect.gutter(gray(small), small.width, small.height)
+        var at = Detect.gutter(gray(small), small.width, small.height)
         small.recycle()
+        if (fromCamera) {
+            // The fold was lined up with the guide, so a dark drawing elsewhere is not the fold.
+            if (abs(at - 0.5f) > FOLD_SLACK) at = 0.5f
+            // An outline that stays on one side of the fold is one page of the two, not the book.
+            if (minOf(c[0], c[6]) > at - PAGE_REACH || maxOf(c[2], c[4]) < at + PAGE_REACH) c = FULL_PAGE
+        }
         val share = ((at - c[0]) / (c[2] - c[0])).coerceIn(0.3f, 0.7f)
         val topX = c[0] + (c[2] - c[0]) * share
         val topY = c[1] + (c[3] - c[1]) * share

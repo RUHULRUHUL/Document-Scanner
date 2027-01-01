@@ -203,7 +203,12 @@
     <string name="hint_document">Tap the button to scan your document</string>
     <string name="hint_id_front">Fit the front inside the box</string>
     <string name="hint_id_back">Turn it over and fit the back inside the box</string>
-    <string name="hint_book">Fit both open pages in the frame</string>
+    <string name="hint_book">Turn the phone sideways and put the fold on the line</string>
+    <string name="hint_book_single">Fit one page inside the corners</string>
+    <string name="book_single">Single page</string>
+    <string name="book_double">Two pages</string>
+    <string name="page_left">Left page</string>
+    <string name="page_right">Right page</string>
     <string name="card_bank">Bank or national ID card</string>
     <string name="card_license">Driving license</string>
     <string name="card_passport">Passport</string>
