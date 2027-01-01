@@ -17,7 +17,6 @@ import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.ActivityPageBinding
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.ui.BaseActivity
-import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -36,6 +35,7 @@ class PageActivity : BaseActivity() {
     private var cropping = false
     private var erasing = false
     private var drawing: Job? = null
+    private lateinit var filterStrip: FilterStrip
 
     /** Pages that a crop made here applies to, when it was opened from a selection. */
     private val targets by lazy { intent.getIntArrayExtra(EXTRA_TARGETS) }
@@ -68,14 +68,7 @@ class PageActivity : BaseActivity() {
             insets
         }
 
-        Filter.entries.forEach { filter ->
-            val chip = Chip(this, null, com.google.android.material.R.attr.chipStyle)
-            chip.id = filter.ordinal + 1
-            chip.setText(filter.label)
-            chip.isCheckable = true
-            chip.setOnClickListener { change { it.copy(filter = filter) } }
-            binding.filters.addView(chip)
-        }
+        filterStrip = FilterStrip(binding.filters, lifecycleScope) { filter -> change { it.copy(filter = filter) } }
         bind(binding.strength) { edit, value -> edit.copy(strength = value) }
         bind(binding.brightness) { edit, value -> edit.copy(brightness = value) }
         bind(binding.contrast) { edit, value -> edit.copy(contrast = value) }
@@ -83,6 +76,11 @@ class PageActivity : BaseActivity() {
         bind(binding.noise) { edit, value -> edit.copy(noise = value) }
 
         binding.back.setOnClickListener { finish() }
+        // Changes are already stored as they are made; Done says so and leaves the page.
+        binding.done.setOnClickListener {
+            Utils.showToast(this, getString(R.string.changes_saved))
+            finish()
+        }
         binding.previous.setOnClickListener { turn(-1) }
         binding.next.setOnClickListener { turn(1) }
         binding.rotate.setOnClickListener { change { it.rotated() } }
@@ -95,7 +93,11 @@ class PageActivity : BaseActivity() {
             change { it.copy(erase = emptyList()) }
             setErasing(false)
         }
-        binding.adjust.setOnClickListener { binding.adjustPanel.isVisible = !binding.adjustPanel.isVisible }
+        binding.adjust.setOnClickListener {
+            binding.adjustPanel.isVisible = !binding.adjustPanel.isVisible
+            // The sliders take the room of the filter pictures, so that the page stays large.
+            binding.filters.isVisible = !binding.adjustPanel.isVisible
+        }
         binding.retake.setOnClickListener { launchPageScanner(scanner, 1) }
         binding.replace.setOnClickListener {
             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -139,7 +141,7 @@ class PageActivity : BaseActivity() {
         binding.title.text = getString(R.string.page_of, index + 1, project.pages.size)
         binding.previous.isInvisible = cropping || erasing || index == 0
         binding.next.isInvisible = cropping || erasing || index == project.pages.lastIndex
-        binding.filters.check(page.filter.ordinal + 1)
+        if (!cropping && !erasing) filterStrip.show(project.original(page), page, page.filter)
         binding.strengthRow.isVisible = page.filter != Filter.ORIGINAL
         binding.strength.value = page.strength.toFloat()
         binding.brightness.value = page.brightness.toFloat()
@@ -147,6 +149,8 @@ class PageActivity : BaseActivity() {
         binding.sharpness.value = page.sharpness.toFloat()
         binding.noise.value = page.noise.toFloat()
         binding.panel.isVisible = !cropping && !erasing
+        // Cropping and erasing have their own Done below the picture.
+        binding.done.isVisible = !cropping && !erasing
         binding.erasePanel.isVisible = erasing
         binding.cropPanel.isVisible = cropping
         binding.cropAll.isVisible = targets == null && project.pages.size > 1

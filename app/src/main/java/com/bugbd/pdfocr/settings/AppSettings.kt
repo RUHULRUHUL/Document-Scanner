@@ -32,12 +32,12 @@ class AppSettings(context: Context) {
         get() = choice<TextSize>(TEXT_SIZE) ?: TextSize.NORMAL
         set(value) = preferences.set(TEXT_SIZE, value.name)
 
-    /** What the Scan button opens; null is the document scanner. */
+    /** The camera mode the Scan button opens on; null is Document. */
     var scanMode: SmartMode?
         get() = choice<SmartMode>(SCAN_MODE)
         set(value) = preferences.set(SCAN_MODE, value?.name.orEmpty())
 
-    /** The look of new pages from the document scanner and the plain camera; null leaves them as taken. */
+    /** The look of new pages in Document mode; null keeps that mode's own look. */
     var scanFilter: Filter?
         get() = choice<Filter>(SCAN_FILTER)
         set(value) = preferences.set(SCAN_FILTER, value?.name.orEmpty())

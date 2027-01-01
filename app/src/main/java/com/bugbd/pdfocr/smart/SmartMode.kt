@@ -5,7 +5,7 @@ import com.bugbd.pdfocr.editor.Filter
 
 /** What a smart scan does with the pictures: how many it takes and how each page should look. */
 enum class SmartMode(val label: Int, val icon: Int, val filter: Filter, val hint: Int) {
-    CAMERA(R.string.mode_camera, R.drawable.baseline_camera_24, Filter.ORIGINAL, R.string.hint_camera),
+    CAMERA(R.string.mode_camera, R.drawable.baseline_camera_24, Filter.AUTO, R.string.hint_camera),
     ID_CARD(R.string.mode_id_card, R.drawable.ic_id_card_svg, Filter.AUTO, R.string.hint_id_front),
     BOOK(R.string.mode_book, R.drawable.ic_book, Filter.MAGIC, R.string.hint_book),
     TEST_PAPER(R.string.mode_test_paper, R.drawable.ic_test_paper, Filter.NO_INK, R.string.hint_camera),
@@ -14,7 +14,7 @@ enum class SmartMode(val label: Int, val icon: Int, val filter: Filter, val hint
     RECEIPT(R.string.mode_receipt, R.drawable.ic_receipt, Filter.CLEAN, R.string.hint_camera),
     BUSINESS_CARD(R.string.mode_business_card, R.drawable.ic_business_card, Filter.AUTO, R.string.hint_camera),
     PHOTO(R.string.mode_photo, R.drawable.ic_photo, Filter.RESTORE, R.string.hint_camera),
-    COLLAGE(R.string.mode_collage, R.drawable.ic_collage, Filter.ORIGINAL, R.string.hint_camera),
+    COLLAGE(R.string.mode_collage, R.drawable.ic_collage, Filter.ORIGINAL, R.string.hint_collage),
 }
 
 /** Real sizes of common identity documents, so copies print at true size. */

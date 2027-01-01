@@ -154,6 +154,7 @@
     <string name="apply_to_all">Apply to all</string>
     <string name="applied_to_all">Applied to %1$d pages</string>
     <string name="reset">Reset</string>
+    <string name="changes_saved">Changes saved</string>
     <string name="done">Done</string>
     <string name="save">Save</string>
     <string name="select">Select</string>
@@ -188,7 +189,7 @@
     <string name="more_options">More options</string>
     <string name="document_gone">This document was deleted or renamed.</string>
     <string name="group_smart">Smart scan</string>
-    <string name="mode_camera">Camera</string>
+    <string name="mode_camera">Document</string>
     <string name="mode_id_card">ID card</string>
     <string name="mode_book">Book</string>
     <string name="mode_test_paper">Test paper</string>
@@ -572,7 +573,6 @@
     <string name="size_large">Large</string>
     <string name="size_largest">Largest</string>
     <string name="scan_mode">Scan button opens</string>
-    <string name="scan_mode_scanner">Document scanner</string>
     <string name="scan_filter">Look of new pages</string>
     <string name="scan_filter_as_taken">As scanned</string>
     <string name="image_quality">Saved image quality</string>
@@ -632,4 +632,8 @@
     <string name="restore_not_backup">This file is not a backup from this app</string>
     <string name="restore_failed">Restore failed. Some documents may have been added; you can safely try again.</string>
     <string name="no_internet">No internet connection</string>
+    <string name="gallery">Gallery</string>
+    <string name="card_size">Card size: %1$s</string>
+    <string name="mode_locked">Finish or discard these pages to change the mode.</string>
+    <string name="hint_collage">Take each picture, then tap Done</string>
 </resources>

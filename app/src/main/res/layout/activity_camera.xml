@@ -110,9 +110,42 @@
         android:textAppearance="@style/TextAppearance.App.Body"
         android:textColor="@color/white" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/cardSize"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_target"
+        android:layout_gravity="center_horizontal"
+        android:textColor="@color/white"
+        android:visibility="gone"
+        app:strokeColor="@color/white" />
+
+    <HorizontalScrollView
+        android:id="@+id/modeScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/modes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/spacing_s" />
+    </HorizontalScrollView>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="104dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gallery"
+            style="@style/Widget.App.ToolButton"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="@dimen/spacing_l"
+            android:text="@string/gallery"
+            android:textColor="@color/white"
+            app:icon="@drawable/ic_image_gallary"
+            app:iconTint="@color/white" />
 
         <ImageButton
             android:id="@+id/shutter"

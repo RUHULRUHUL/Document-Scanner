@@ -153,6 +153,7 @@
     <string name="apply_to_all">تطبيق على الكل</string>
     <string name="applied_to_all">طُبّق على %1$d من الصفحات</string>
     <string name="reset">إعادة ضبط</string>
+    <string name="changes_saved">تم حفظ التغييرات</string>
     <string name="done">تم</string>
     <string name="save">حفظ</string>
     <string name="select">تحديد</string>
@@ -186,7 +187,7 @@
     <string name="more_options">خيارات أخرى</string>
     <string name="document_gone">حُذف هذا المستند أو تغيّر اسمه.</string>
     <string name="group_smart">المسح الذكي</string>
-    <string name="mode_camera">الكاميرا</string>
+    <string name="mode_camera">مستند</string>
     <string name="mode_id_card">بطاقة هوية</string>
     <string name="mode_book">كتاب</string>
     <string name="mode_test_paper">ورقة اختبار</string>
@@ -570,7 +571,6 @@
     <string name="size_large">كبير</string>
     <string name="size_largest">الأكبر</string>
     <string name="scan_mode">زر المسح يفتح</string>
-    <string name="scan_mode_scanner">ماسح المستندات</string>
     <string name="scan_filter">مظهر الصفحات الجديدة</string>
     <string name="scan_filter_as_taken">كما مُسحت</string>
     <string name="image_quality">جودة الصور المحفوظة</string>
@@ -630,4 +630,8 @@
     <string name="restore_not_backup">هذا الملف ليس نسخة احتياطية من هذا التطبيق</string>
     <string name="restore_failed">فشلت الاستعادة. ربما أُضيفت بعض المستندات، ويمكنك إعادة المحاولة بأمان.</string>
     <string name="no_internet">لا يوجد اتصال بالإنترنت</string>
+    <string name="gallery">المعرض</string>
+    <string name="card_size">حجم البطاقة: %1$s</string>
+    <string name="mode_locked">أكمل هذه الصفحات أو تجاهلها لتغيير الوضع.</string>
+    <string name="hint_collage">التقط كل صورة ثم اضغط تم</string>
 </resources>

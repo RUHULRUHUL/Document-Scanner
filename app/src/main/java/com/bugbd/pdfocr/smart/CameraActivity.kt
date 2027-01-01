@@ -9,11 +9,18 @@ import android.net.Uri
 import coil.load
 import android.media.MediaActionSound
 import android.os.Bundle
+import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.widget.TextView
+import kotlin.math.abs
 import android.graphics.Color
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -30,6 +37,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.ActivityCameraBinding
+import com.bugbd.pdfocr.editor.MAX_PAGES_PER_SCAN
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
@@ -43,13 +51,31 @@ class CameraActivity : BaseActivity() {
     private lateinit var capture: ImageCapture
     private val analysisThread = Executors.newSingleThreadExecutor()
     private val shots = ArrayList<String>()
-    private val limit by lazy { intent.getIntExtra(EXTRA_LIMIT, 50) }
     private var taking = false
     private var auto = true
 
     private val automatic = AutoShutter()
     private val sound = MediaActionSound()
-    private val mode by lazy { SmartMode.entries[intent.getIntExtra(EXTRA_MODE, 0)] }
+    private var mode = SmartMode.CAMERA
+    private var card = CardSize.BANK_CARD
+
+    /** How many pictures the chosen mode takes. */
+    private val limit
+        get() = when (mode) {
+            SmartMode.ID_CARD -> card.sides
+            SmartMode.COLLAGE -> COLLAGE_LIMIT
+            else -> MAX_PAGES_PER_SCAN
+        }
+
+    private val gallery = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PAGES_PER_SCAN)) { picked ->
+        if (picked.isEmpty()) return@registerForActivityResult
+        shots.addAll(picked.take(limit - shots.size).map { it.toString() })
+        // A two sided card with one side chosen still waits for the other.
+        if (mode == SmartMode.ID_CARD && shots.size < limit) {
+            automatic.captured()
+            showProgress()
+        } else deliver()
+    }
 
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) start() else {
@@ -70,8 +96,14 @@ class CameraActivity : BaseActivity() {
             insets
         }
         savedInstanceState?.getStringArrayList(KEY_SHOTS)?.let { shots.addAll(it) }
-
-        binding.title.setText(mode.label)
+        mode = SmartMode.entries[savedInstanceState?.getInt(EXTRA_MODE) ?: intent.getIntExtra(EXTRA_MODE, 0)]
+        card = CardSize.entries[savedInstanceState?.getInt(EXTRA_CARD) ?: 0]
+        addModes()
+        showMode()
+        binding.cardSize.setOnClickListener { chooseCard() }
+        binding.gallery.setOnClickListener {
+            gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
         val preferences = PreferenceManager(this)
         auto = preferences.get(KEY_AUTO, true, Boolean::class)
         binding.auto.isChecked = auto
@@ -112,6 +144,64 @@ class CameraActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(KEY_SHOTS, shots)
+        outState.putInt(EXTRA_MODE, mode.ordinal)
+        outState.putInt(EXTRA_CARD, card.ordinal)
+    }
+
+    /** The strip of modes under the picture; swiping the picture moves along it too. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun addModes() {
+        for (entry in SmartMode.entries) {
+            val item = LayoutInflater.from(this).inflate(R.layout.camera_mode_item, binding.modes, false) as TextView
+            item.setText(entry.label)
+            item.setOnClickListener { select(entry) }
+            binding.modes.addView(item)
+        }
+        val swipes = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+
+            override fun onFling(first: MotionEvent?, second: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+                if (abs(velocityX) <= abs(velocityY)) return false
+                var step = if (velocityX < 0) 1 else -1
+                if (binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL) step = -step
+                SmartMode.entries.getOrNull(mode.ordinal + step)?.let(::select)
+                return true
+            }
+        })
+        binding.outline.setOnTouchListener { _, event -> swipes.onTouchEvent(event) }
+    }
+
+    private fun select(next: SmartMode) {
+        if (next == mode) return
+        // Pictures taken for one kind of scan do not fit another.
+        if (shots.isNotEmpty()) return Utils.showToast(this, getString(R.string.mode_locked))
+        if (taking) return
+        mode = next
+        automatic.next()
+        showMode()
+        showProgress()
+    }
+
+    private fun showMode() {
+        binding.title.setText(mode.label)
+        for (i in 0 until binding.modes.childCount) binding.modes.getChildAt(i).isSelected = i == mode.ordinal
+        binding.cardSize.isVisible = mode == SmartMode.ID_CARD
+        binding.cardSize.text = getString(R.string.card_size, getString(card.label))
+        binding.modeScroll.post {
+            val item = binding.modes.getChildAt(mode.ordinal)
+            binding.modeScroll.smoothScrollTo(item.left - (binding.modeScroll.width - item.width) / 2, 0)
+        }
+    }
+
+    private fun chooseCard() {
+        if (shots.isNotEmpty()) return Utils.showToast(this, getString(R.string.mode_locked))
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.choose_card)
+            .setItems(CardSize.entries.map { getString(it.label) }.toTypedArray()) { _, which ->
+                card = CardSize.entries[which]
+                showMode()
+            }
+            .show()
     }
 
     override fun onDestroy() {
@@ -253,22 +343,25 @@ class CameraActivity : BaseActivity() {
     }
 
     private fun deliver() {
-        setResult(RESULT_OK, Intent().putStringArrayListExtra(EXTRA_SHOTS, shots))
+        setResult(
+            RESULT_OK,
+            Intent().putStringArrayListExtra(EXTRA_SHOTS, shots)
+                .putExtra(EXTRA_MODE, mode.ordinal).putExtra(EXTRA_CARD, card.ordinal)
+        )
         finish()
     }
 
     companion object {
         const val EXTRA_SHOTS = "shots"
         const val FOLDER = "camera"
-        private const val EXTRA_MODE = "mode"
-        private const val EXTRA_LIMIT = "limit"
+        const val EXTRA_MODE = "mode"
+        const val EXTRA_CARD = "card"
+        private const val COLLAGE_LIMIT = 9
         private const val KEY_SHOTS = "shots"
         private const val KEY_AUTO = AppSettings.AUTO_CAPTURE
         private const val NOTICE_MILLIS = 2000L
 
-        fun intent(context: Context, mode: SmartMode, limit: Int): Intent =
-            Intent(context, CameraActivity::class.java)
-                .putExtra(EXTRA_MODE, mode.ordinal)
-                .putExtra(EXTRA_LIMIT, limit)
+        fun intent(context: Context, mode: SmartMode): Intent =
+            Intent(context, CameraActivity::class.java).putExtra(EXTRA_MODE, mode.ordinal)
     }
 }

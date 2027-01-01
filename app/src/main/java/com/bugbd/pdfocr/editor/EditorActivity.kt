@@ -23,8 +23,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.ActivityEditorBinding
 import com.bugbd.pdfocr.databinding.EditorPageItemBinding
+import com.bugbd.pdfocr.databinding.SheetFilterBinding
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.ui.BaseActivity
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import kotlinx.coroutines.Dispatchers
@@ -168,13 +170,28 @@ class EditorActivity : BaseActivity() {
     }
 
     private fun chooseFilter() {
-        val filters = Filter.entries
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.filter)
-            .setItems(filters.map { getString(it.label) }.toTypedArray()) { _, which ->
-                changeSelected { it.copy(filter = filters[which], strength = 100) }
+        val current = project ?: return
+        val first = current.pages.firstOrNull { it.file in selected } ?: return
+        val sheet = BottomSheetDialog(this)
+        val views = SheetFilterBinding.inflate(layoutInflater)
+        val original = current.original(first)
+        // A tap only marks the filter; the pages change when Done is pressed.
+        var picked: Filter? = null
+        lateinit var strip: FilterStrip
+        strip = FilterStrip(views.filters, lifecycleScope) { filter ->
+            picked = filter
+            strip.show(original, first, filter)
+        }
+        strip.show(original, first, first.filter)
+        views.done.setOnClickListener {
+            sheet.dismiss()
+            picked?.let { filter ->
+                changeSelected { it.copy(filter = filter, strength = 100) }
+                toast(R.string.changes_saved)
             }
-            .show()
+        }
+        sheet.setContentView(views.root)
+        sheet.show()
     }
 
     private fun cropSelected() {

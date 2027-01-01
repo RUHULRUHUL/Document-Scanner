@@ -232,10 +232,10 @@ class SettingsFragment : Fragment() {
 
     private fun scannerRows() {
         // A collage starts from the gallery, so it is not something the Scan button can open.
-        val modes = listOf(null) + SmartMode.entries.filter { it != SmartMode.COLLAGE }
+        val modes = SmartMode.entries.filter { it != SmartMode.COLLAGE }
         choiceRow(
             binding.scanModeRow, R.drawable.outline_document_scanner_24, R.string.scan_mode,
-            modes.map { getString(it?.label ?: R.string.scan_mode_scanner) }, modes.indexOf(settings.scanMode).coerceAtLeast(0)
+            modes.map { getString(it.label) }, modes.indexOf(settings.scanMode).coerceAtLeast(0)
         ) { settings.scanMode = modes[it] }
 
         val filters = listOf(null) + Filter.entries.filter { it != Filter.ORIGINAL }

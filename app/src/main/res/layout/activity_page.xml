@@ -46,6 +46,15 @@
             android:contentDescription="@string/next_page"
             android:src="@drawable/ic_next"
             app:tint="@color/textColor" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/done"
+            style="@style/Widget.Material3.Button.UnelevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="@dimen/spacing_xs"
+            android:layout_marginEnd="@dimen/spacing_xs"
+            android:text="@string/done" />
     </LinearLayout>
 
     <FrameLayout
@@ -219,20 +228,12 @@
                     android:contentDescription="@string/strength" />
             </LinearLayout>
 
-        <HorizontalScrollView
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/filters"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/spacing_m"
-            android:scrollbars="none">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/filters"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true" />
-        </HorizontalScrollView>
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/spacing_s" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"

@@ -153,6 +153,7 @@
     <string name="apply_to_all">সব পাতায় দিন</string>
     <string name="applied_to_all">%1$dটি পাতায় দেওয়া হয়েছে</string>
     <string name="reset">রিসেট</string>
+    <string name="changes_saved">পরিবর্তন সেভ হয়েছে</string>
     <string name="done">হয়েছে</string>
     <string name="save">সেভ</string>
     <string name="select">বাছাই</string>
@@ -186,7 +187,7 @@
     <string name="more_options">আরও অপশন</string>
     <string name="document_gone">এই ডকুমেন্টটি মুছে ফেলা বা নাম বদলানো হয়েছে।</string>
     <string name="group_smart">স্মার্ট স্ক্যান</string>
-    <string name="mode_camera">ক্যামেরা</string>
+    <string name="mode_camera">ডকুমেন্ট</string>
     <string name="mode_id_card">আইডি কার্ড</string>
     <string name="mode_book">বই</string>
     <string name="mode_test_paper">পরীক্ষার খাতা</string>
@@ -570,7 +571,6 @@
     <string name="size_large">বড়</string>
     <string name="size_largest">সবচেয়ে বড়</string>
     <string name="scan_mode">স্ক্যান বোতামে যা খুলবে</string>
-    <string name="scan_mode_scanner">ডকুমেন্ট স্ক্যানার</string>
     <string name="scan_filter">নতুন পাতার চেহারা</string>
     <string name="scan_filter_as_taken">যেমন স্ক্যান হয়েছে</string>
     <string name="image_quality">সংরক্ষিত ছবির মান</string>
@@ -630,4 +630,8 @@
     <string name="restore_not_backup">এটি এই অ্যাপের ব্যাকআপ ফাইল নয়</string>
     <string name="restore_failed">ফিরিয়ে আনা যায়নি। কিছু ডকুমেন্ট যোগ হয়ে থাকতে পারে; নিশ্চিন্তে আবার চেষ্টা করুন।</string>
     <string name="no_internet">ইন্টারনেট সংযোগ নেই</string>
+    <string name="gallery">গ্যালারি</string>
+    <string name="card_size">কার্ডের মাপ: %1$s</string>
+    <string name="mode_locked">মোড বদলাতে আগে এই পাতাগুলো শেষ করুন বা বাতিল করুন।</string>
+    <string name="hint_collage">প্রতিটি ছবি তুলুন, তারপর সম্পন্ন চাপুন</string>
 </resources>
