@@ -21,5 +21,13 @@ enum class SmartMode(val label: Int, val icon: Int, val filter: Filter, val hint
 enum class CardSize(val label: Int, val widthMm: Float, val heightMm: Float, val sides: Int) {
     BANK_CARD(R.string.card_bank, 85.6f, 54f, 2),
     LICENSE(R.string.card_license, 85.6f, 54f, 2),
-    PASSPORT(R.string.card_passport, 125f, 88f, 1),
+    PASSPORT(R.string.card_passport, 125f, 88f, 1);
+
+    val ratio get() = widthMm / heightMm
 }
+
+const val A4_WIDTH_MM = 210f
+const val A4_HEIGHT_MM = 297f
+
+/** Space between the front and the back on the A4 page. */
+const val CARD_GAP_MM = 15f

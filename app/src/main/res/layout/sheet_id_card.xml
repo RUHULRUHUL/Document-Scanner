@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/id_demo_title"
+            android:textAppearance="@style/TextAppearance.App.Title" />
+
+        <TextView
+            android:id="@+id/note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.App.Caption" />
+
+        <com.bugbd.pdfocr.smart.A4Preview
+            android:id="@+id/page"
+            android:layout_width="match_parent"
+            android:layout_height="240dp"
+            android:layout_marginVertical="@dimen/spacing_m"
+            android:contentDescription="@string/id_demo_title" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/choose_card"
+            android:textAppearance="@style/TextAppearance.App.Section" />
+
+        <RadioGroup
+            android:id="@+id/cards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/vertical"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/touch_target"
+            android:text="@string/card_vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/start"
+            style="@style/Widget.App.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_s"
+            android:text="@string/start_camera" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

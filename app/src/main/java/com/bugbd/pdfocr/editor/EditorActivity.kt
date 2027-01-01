@@ -25,6 +25,7 @@ import com.bugbd.pdfocr.databinding.ActivityEditorBinding
 import com.bugbd.pdfocr.databinding.EditorPageItemBinding
 import com.bugbd.pdfocr.databinding.SheetFilterBinding
 import com.bugbd.pdfocr.helper.Utils
+import com.bugbd.pdfocr.smart.SmartScan
 import com.bugbd.pdfocr.ui.BaseActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -79,7 +80,10 @@ class EditorActivity : BaseActivity() {
         ItemTouchHelper(dragToReorder).attachToRecyclerView(binding.pages)
 
         binding.back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        binding.save.setOnClickListener { project?.let(viewModel::save) }
+        binding.save.setOnClickListener {
+            val current = project ?: return@setOnClickListener
+            if (SmartScan.pendingCard(current) == null) viewModel.save(current) else joinCard(current)
+        }
         binding.select.setOnClickListener { setSelecting(!selecting) }
         binding.add.setOnClickListener {
             launchPageScanner(scanner, MAX_PAGES_PER_SCAN)
@@ -151,6 +155,16 @@ class EditorActivity : BaseActivity() {
         binding.add.isVisible = !selecting
         binding.hint.isVisible = !selecting && count > 1
         binding.selection.isVisible = selecting
+        // The two sides of a card are edited one by one; Done then makes the page.
+        val card = project?.let(SmartScan::pendingCard) != null
+        binding.save.setText(if (card) R.string.done else R.string.save)
+        binding.save.isVisible = !(card && selecting)
+        if (card) {
+            if (!selecting) binding.title.setText(R.string.mode_id_card)
+            binding.add.isVisible = false
+            binding.hint.isVisible = !selecting
+        }
+        binding.hint.setText(if (card) R.string.hint_card_sides else R.string.reorder_hint)
         listOf(binding.rotate, binding.filter, binding.crop, binding.delete).forEach { it.isEnabled = selected.isNotEmpty() }
         adapter.notifyDataSetChanged()
     }
@@ -224,7 +238,10 @@ class EditorActivity : BaseActivity() {
         if (current.isDraft) {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.save_scan_title)
-                .setPositiveButton(R.string.save) { _, _ -> viewModel.save(current) }
+                .setPositiveButton(R.string.save) { _, _ ->
+                    if (SmartScan.pendingCard(current) == null) viewModel.save(current)
+                    else joinCard(current) { viewModel.save(current) }
+                }
                 .setNegativeButton(R.string.discard) { _, _ ->
                     current.delete()
                     finish()
@@ -240,6 +257,30 @@ class EditorActivity : BaseActivity() {
                 .show()
         } else {
             finish()
+        }
+    }
+
+    /** Makes the A4 page from the edited sides, then does [after]. */
+    private fun joinCard(current: Project, after: () -> Unit = {}) {
+        binding.save.isEnabled = false
+        binding.busy.isVisible = true
+        lifecycleScope.launch {
+            val joined = withContext(Dispatchers.IO) {
+                try {
+                    SmartScan.joinCard(current)
+                    true
+                } catch (e: Exception) {
+                    false
+                } catch (e: OutOfMemoryError) {
+                    false
+                }
+            }
+            binding.save.isEnabled = true
+            binding.busy.isVisible = false
+            if (!joined) return@launch toast(R.string.save_failed)
+            setSelecting(false)
+            toast(R.string.card_ready)
+            after()
         }
     }
 
@@ -286,7 +327,9 @@ class EditorActivity : BaseActivity() {
             val current = project ?: return
             val page = current.pages[position]
             val views = holder.views
-            views.number.text = getString(R.string.number, position + 1)
+            views.number.text =
+                if (SmartScan.pendingCard(current) == null) getString(R.string.number, position + 1)
+                else getString(if (position == 0) R.string.side_front else R.string.side_back)
             views.root.contentDescription = getString(R.string.page_number, position + 1)
             views.check.isVisible = selecting
             views.check.isChecked = page.file in selected

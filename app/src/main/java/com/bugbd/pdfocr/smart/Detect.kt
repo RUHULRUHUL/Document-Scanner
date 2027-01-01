@@ -112,6 +112,22 @@ object Detect {
         return if (usual - columns[darkest] > 12) (darkest + 0.5f) / width else 0.5f
     }
 
+    /**
+     * The box an identity card is lined up in, as corners like those of [page]. Both ratios are width
+     * over height.
+     */
+    fun guide(cardRatio: Float, pictureRatio: Float): List<Float> {
+        var w = 0.85f
+        var h = w * pictureRatio / cardRatio
+        if (h > 0.85f) {
+            w *= 0.85f / h
+            h = 0.85f
+        }
+        val left = (1 - w) / 2
+        val top = (1 - h) / 2
+        return listOf(left, top, 1 - left, top, 1 - left, 1 - top, left, 1 - top)
+    }
+
     /** True when two outlines are close enough to mean the page and the phone are holding still. */
     fun steady(a: List<Float>, b: List<Float>) = a.indices.all { abs(a[it] - b[it]) < 0.02f }
 }

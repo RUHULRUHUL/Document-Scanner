@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 
@@ -20,6 +22,30 @@ class QuadView @JvmOverloads constructor(context: Context, attributes: Attribute
         color = Color.parseColor("#00E5FF")
     }
 
+    private var cardRatio: Float? = null
+    private var label = ""
+    private val density = resources.displayMetrics.density
+    private val shade = Paint().apply { color = 0x99000000.toInt() }
+    private val bracket = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 4 * density
+        strokeCap = Paint.Cap.ROUND
+        color = Color.WHITE
+    }
+    private val words = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textAlign = Paint.Align.CENTER
+        textSize = 14 * resources.displayMetrics.scaledDensity
+        typeface = Typeface.DEFAULT_BOLD
+    }
+
+    /** Shows the box for a card of this width over height, named by [label]; null takes it away. */
+    fun guide(ratio: Float?, label: String = "") {
+        cardRatio = ratio
+        this.label = label
+        invalidate()
+    }
+
     /** [ratio] is the width of the camera picture divided by its height. */
     fun show(found: List<Float>?, ratio: Float) {
         corners = found
@@ -28,16 +54,34 @@ class QuadView @JvmOverloads constructor(context: Context, attributes: Attribute
     }
 
     override fun onDraw(canvas: Canvas) {
-        val c = corners ?: return
         val w = minOf(width.toFloat(), height * ratio)
         val h = w / ratio
         val left = (width - w) / 2
         val top = (height - h) / 2
+        cardRatio?.let { drawGuide(canvas, Detect.guide(it, ratio), left, top, w, h) }
+        val c = corners ?: return
         path.reset()
         path.moveTo(left + c[0] * w, top + c[1] * h)
         for (i in 1..3) path.lineTo(left + c[i * 2] * w, top + c[i * 2 + 1] * h)
         path.close()
         canvas.drawPath(path, fill)
         canvas.drawPath(path, line)
+    }
+
+    private fun drawGuide(canvas: Canvas, g: List<Float>, left: Float, top: Float, w: Float, h: Float) {
+        val box = RectF(left + g[0] * w, top + g[1] * h, left + g[4] * w, top + g[5] * h)
+        // Everything around the box is dimmed, so the eye goes to where the card belongs.
+        canvas.drawRect(0f, 0f, width.toFloat(), box.top, shade)
+        canvas.drawRect(0f, box.bottom, width.toFloat(), height.toFloat(), shade)
+        canvas.drawRect(0f, box.top, box.left, box.bottom, shade)
+        canvas.drawRect(box.right, box.top, width.toFloat(), box.bottom, shade)
+        val arm = 28 * density
+        for ((x, dx) in listOf(box.left to arm, box.right to -arm)) {
+            for ((y, dy) in listOf(box.top to arm, box.bottom to -arm)) {
+                canvas.drawLine(x, y, x + dx, y, bracket)
+                canvas.drawLine(x, y, x, y + dy, bracket)
+            }
+        }
+        canvas.drawText(label, box.centerX(), box.top - 12 * density, words)
     }
 }

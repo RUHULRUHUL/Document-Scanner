@@ -37,6 +37,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.databinding.ActivityCameraBinding
+import com.bugbd.pdfocr.databinding.SheetIdCardBinding
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.radiobutton.MaterialRadioButton
+import android.widget.RadioGroup
+import java.text.NumberFormat
 import com.bugbd.pdfocr.editor.MAX_PAGES_PER_SCAN
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.local_bd.PreferenceManager
@@ -58,6 +64,8 @@ class CameraActivity : BaseActivity() {
     private val sound = MediaActionSound()
     private var mode = SmartMode.CAMERA
     private var card = CardSize.BANK_CARD
+    private var vertical = false
+    private var cardSheet: BottomSheetDialog? = null
 
     /** How many pictures the chosen mode takes. */
     private val limit
@@ -98,9 +106,11 @@ class CameraActivity : BaseActivity() {
         savedInstanceState?.getStringArrayList(KEY_SHOTS)?.let { shots.addAll(it) }
         mode = SmartMode.entries[savedInstanceState?.getInt(EXTRA_MODE) ?: intent.getIntExtra(EXTRA_MODE, 0)]
         card = CardSize.entries[savedInstanceState?.getInt(EXTRA_CARD) ?: 0]
+        vertical = savedInstanceState?.getBoolean(EXTRA_VERTICAL) ?: false
         addModes()
         showMode()
         binding.cardSize.setOnClickListener { chooseCard() }
+        if (mode == SmartMode.ID_CARD && savedInstanceState == null) binding.root.post { chooseCard() }
         binding.gallery.setOnClickListener {
             gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
@@ -146,6 +156,7 @@ class CameraActivity : BaseActivity() {
         outState.putStringArrayList(KEY_SHOTS, shots)
         outState.putInt(EXTRA_MODE, mode.ordinal)
         outState.putInt(EXTRA_CARD, card.ordinal)
+        outState.putBoolean(EXTRA_VERTICAL, vertical)
     }
 
     /** The strip of modes under the picture; swiping the picture moves along it too. */
@@ -180,6 +191,7 @@ class CameraActivity : BaseActivity() {
         automatic.next()
         showMode()
         showProgress()
+        if (next == SmartMode.ID_CARD) chooseCard()
     }
 
     private fun showMode() {
@@ -193,15 +205,50 @@ class CameraActivity : BaseActivity() {
         }
     }
 
+    /** Shows how the chosen card will sit on an A4 page, with its real size and shape. */
     private fun chooseCard() {
         if (shots.isNotEmpty()) return Utils.showToast(this, getString(R.string.mode_locked))
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.choose_card)
-            .setItems(CardSize.entries.map { getString(it.label) }.toTypedArray()) { _, which ->
-                card = CardSize.entries[which]
-                showMode()
-            }
-            .show()
+        if (isFinishing || cardSheet?.isShowing == true) return
+        val sheet = BottomSheetDialog(this)
+        val views = SheetIdCardBinding.inflate(layoutInflater)
+        fun choose(choice: CardSize) {
+            card = choice
+            views.page.card = choice
+            // A passport page is always wider than it is tall.
+            views.vertical.isVisible = choice.sides == 2
+            if (choice.sides == 1) vertical = false
+            views.vertical.isChecked = vertical
+            views.page.vertical = vertical
+            views.note.setText(if (choice.sides == 2) R.string.id_demo_two_sides else R.string.id_demo_one_side)
+            showMode()
+            showProgress()
+        }
+        val millimetres = NumberFormat.getInstance()
+        val shape = NumberFormat.getInstance().apply { maximumFractionDigits = 2 }
+        for (entry in CardSize.entries) {
+            val row = MaterialRadioButton(this)
+            row.id = View.generateViewId()
+            row.text = getString(entry.label) + "\n" + getString(
+                R.string.card_ratio, millimetres.format(entry.widthMm.toDouble()),
+                millimetres.format(entry.heightMm.toDouble()), shape.format(entry.ratio.toDouble())
+            )
+            row.minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+            views.cards.addView(row, RadioGroup.LayoutParams(RadioGroup.LayoutParams.MATCH_PARENT, RadioGroup.LayoutParams.WRAP_CONTENT))
+            row.isChecked = entry == card
+            row.setOnClickListener { choose(entry) }
+        }
+        choose(card)
+        views.vertical.setOnCheckedChangeListener { _, on ->
+            vertical = on
+            views.page.vertical = on
+            showProgress()
+        }
+        views.start.setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(views.root)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
+        cardSheet = sheet
+        sheet.show()
     }
 
     override fun onDestroy() {
@@ -214,6 +261,10 @@ class CameraActivity : BaseActivity() {
     private fun showProgress() {
         val idCard = mode == SmartMode.ID_CARD
         val waiting = automatic.waiting && shots.isNotEmpty()
+        binding.outline.guide(
+            if (!idCard) null else if (vertical) 1 / card.ratio else card.ratio,
+            if (idCard) getString(if (shots.isEmpty()) R.string.side_front else R.string.side_back) else ""
+        )
         binding.captured.isVisible = waiting
         if (waiting) {
             binding.capturedImage.load(Uri.parse(shots.last()))
@@ -290,7 +341,7 @@ class CameraActivity : BaseActivity() {
     private fun onFrame(found: List<Float>?, ratio: Float) {
         if (isFinishing || isDestroyed) return
         binding.outline.show(found, ratio)
-        if (!auto || taking) return
+        if (!auto || taking || cardSheet?.isShowing == true) return
         val wasHolding = automatic.holding
         if (automatic.frame(found)) take()
         when {
@@ -347,6 +398,7 @@ class CameraActivity : BaseActivity() {
             RESULT_OK,
             Intent().putStringArrayListExtra(EXTRA_SHOTS, shots)
                 .putExtra(EXTRA_MODE, mode.ordinal).putExtra(EXTRA_CARD, card.ordinal)
+                .putExtra(EXTRA_VERTICAL, vertical)
         )
         finish()
     }
@@ -356,6 +408,7 @@ class CameraActivity : BaseActivity() {
         const val FOLDER = "camera"
         const val EXTRA_MODE = "mode"
         const val EXTRA_CARD = "card"
+        const val EXTRA_VERTICAL = "vertical"
         private const val COLLAGE_LIMIT = 9
         private const val KEY_SHOTS = "shots"
         private const val KEY_AUTO = AppSettings.AUTO_CAPTURE

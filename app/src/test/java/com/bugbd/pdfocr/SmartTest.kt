@@ -87,4 +87,16 @@ class SmartTest {
         val phase3 = "a.jpg|0.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0|0|ORIGINAL|100|0|0|0|0"
         assertEquals(PageEdit("a.jpg"), PageEdit.decode(phase3))
     }
+
+    @Test
+    fun cardBoxKeepsTheShapeOfTheCard() {
+        // A bank card and a very tall shape, in an upright 3:4 picture.
+        for (card in listOf(85.6f / 54f, 0.3f)) {
+            val c = Detect.guide(card, 0.75f)
+            val width = (c[2] - c[0]) * 0.75f
+            val height = c[5] - c[1]
+            org.junit.Assert.assertEquals(card, width / height, 0.001f)
+            org.junit.Assert.assertTrue(c.all { it in 0f..1f })
+        }
+    }
 }

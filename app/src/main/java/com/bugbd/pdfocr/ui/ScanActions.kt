@@ -57,7 +57,8 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
         buildSmart(
             shots.map(Uri::parse),
             SmartMode.entries[data.getIntExtra(CameraActivity.EXTRA_MODE, 0)],
-            CardSize.entries[data.getIntExtra(CameraActivity.EXTRA_CARD, 0)]
+            CardSize.entries[data.getIntExtra(CameraActivity.EXTRA_CARD, 0)],
+            data.getBooleanExtra(CameraActivity.EXTRA_VERTICAL, false)
         )
     }
 
@@ -73,14 +74,16 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
         }
     }
 
-    private fun buildSmart(images: List<Uri>, mode: SmartMode, card: CardSize = CardSize.BANK_CARD) {
+    private fun buildSmart(
+        images: List<Uri>, mode: SmartMode, card: CardSize = CardSize.BANK_CARD, vertical: Boolean = false
+    ) {
         val context = activity.applicationContext
         activity.lifecycleScope.launch {
             onBusy(true)
             val project = withContext(Dispatchers.IO) {
                 try {
                     val settings = AppSettings(context)
-                    SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter)
+                    SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter, vertical)
                 } catch (e: Exception) {
                     null
                 } catch (e: OutOfMemoryError) {

@@ -20,19 +20,25 @@ private const val SHEET_WIDTH = 1654
 private const val SHEET_HEIGHT = 2339
 private const val PX_PER_MM = SHEET_WIDTH / 210f
 private const val DETECT_SIDE = 240
+private const val BOX_MARGIN = 0.08f
+private const val CARD = "card.txt"
 
 /** Turns the pictures of a smart scan into the pages of a new draft. */
 object SmartScan {
     /** [filter] replaces the look of a plain camera scan; the other modes keep the look made for them. */
     fun build(
         context: Context, mode: SmartMode, images: List<Uri>, card: CardSize = CardSize.BANK_CARD,
-        autoCrop: Boolean = true, filter: Filter? = null
+        autoCrop: Boolean = true, filter: Filter? = null, vertical: Boolean = false
     ): Project {
         val project = Project.newDraft(context)
         try {
             val shots = images.map { project.copyImage(context, it) }
             val pages = when (mode) {
-                SmartMode.ID_CARD -> listOf(idSheet(project, shots, card))
+                // Each side stays a page of its own, to be edited, until joinCard puts them on the sheet.
+                SmartMode.ID_CARD -> shots.mapIndexed { at, shot ->
+                    val ratio = if (vertical) 1 / card.ratio else card.ratio
+                    shot.copy(crop = findCard(project, shot, ratio, images[at].scheme == "file"))
+                }
                 SmartMode.COLLAGE -> listOf(collage(project, shots))
                 SmartMode.BOOK -> shots.flatMap { splitBook(project, it) }
                 // A photograph keeps its edges; everything else is cut to the page found in it.
@@ -41,6 +47,7 @@ object SmartScan {
             }
             project.pages.addAll(pages.map { it.copy(filter = filter?.takeIf { mode == SmartMode.CAMERA } ?: mode.filter) })
             project.persist()
+            if (mode == SmartMode.ID_CARD) File(project.folder, CARD).writeText(card.name)
             return project
         } catch (e: Throwable) {
             project.delete()
@@ -91,24 +98,60 @@ object SmartScan {
     }
 
     /** Front and back at their real size on one A4 page. */
-    private fun idSheet(project: Project, shots: List<PageEdit>, card: CardSize): PageEdit = sheet(project) { canvas, paint ->
-        val width = card.widthMm * PX_PER_MM
-        val height = card.heightMm * PX_PER_MM
-        val gap = 15 * PX_PER_MM
-        var top = (SHEET_HEIGHT - shots.size * height - (shots.size - 1) * gap) / 2
-        val left = (SHEET_WIDTH - width) / 2
-        for (shot in shots) {
-            var edit = shot.copy(crop = findPage(project, shot) ?: FULL_PAGE)
-            var picture = renderPage(project.original(edit), edit, 1400)
-            if (picture.height > picture.width) {
-                picture.recycle()
-                edit = edit.rotated()
-                picture = renderPage(project.original(edit), edit, 1400)
+    /** The card whose sides still wait to be put on one page, or null for any other scan. */
+    fun pendingCard(project: Project): CardSize? = File(project.folder, CARD).takeIf { it.isFile }
+        ?.let { file -> CardSize.entries.firstOrNull { it.name == file.readText() } }
+
+    /**
+     * Puts the sides, as they were edited, on one A4 page at the real size of the card. A side that is
+     * upright stays upright.
+     */
+    fun joinCard(project: Project) {
+        val card = pendingCard(project) ?: return
+        val joined = sheet(project) { canvas, paint ->
+            val pictures = project.pages.map { renderPage(project.original(it), it, 1400) }
+            val sizes = pictures.map {
+                val upright = it.height > it.width
+                val width = if (upright) card.heightMm else card.widthMm
+                val height = if (upright) card.widthMm else card.heightMm
+                width * PX_PER_MM to height * PX_PER_MM
             }
-            canvas.drawBitmap(picture, null, RectF(left, top, left + width, top + height), paint)
-            picture.recycle()
-            top += height + gap
+            val gap = CARD_GAP_MM * PX_PER_MM
+            var top = (SHEET_HEIGHT - sizes.sumOf { it.second.toDouble() }.toFloat() - (sizes.size - 1) * gap) / 2
+            pictures.zip(sizes).forEach { (picture, size) ->
+                val (width, height) = size
+                val left = (SHEET_WIDTH - width) / 2
+                canvas.drawBitmap(picture, null, RectF(left, top, left + width, top + height), paint)
+                picture.recycle()
+                top += height + gap
+            }
         }
+        project.pages.clear()
+        project.pages.add(joined)
+        project.persist()
+        File(project.folder, CARD).delete()
+    }
+
+    /**
+     * Where the card is in one picture. A picture from the app's camera is searched around the box
+     * first, where the card fills enough of it to be found, and is cut to the box when nothing is.
+     */
+    private fun findCard(project: Project, page: PageEdit, cardRatio: Float, fromCamera: Boolean): List<Float> {
+        if (!fromCamera) return findPage(project, page) ?: FULL_PAGE
+        val small = decodeOriginal(project.original(page), DETECT_SIDE * 2)
+        val box = Detect.guide(cardRatio, small.width.toFloat() / small.height)
+        val left = ((box[0] - BOX_MARGIN).coerceAtLeast(0f) * small.width).toInt()
+        val top = ((box[1] - BOX_MARGIN).coerceAtLeast(0f) * small.height).toInt()
+        val right = ((box[4] + BOX_MARGIN).coerceAtMost(1f) * small.width).toInt()
+        val bottom = ((box[5] + BOX_MARGIN).coerceAtMost(1f) * small.height).toInt()
+        val around = Bitmap.createBitmap(small, left, top, right - left, bottom - top)
+        val found = Detect.page(gray(around), around.width, around.height)?.mapIndexed { i, value ->
+            if (i % 2 == 0) (left + value * (right - left)) / small.width
+            else (top + value * (bottom - top)) / small.height
+        }
+        if (around !== small) around.recycle()
+        small.recycle()
+        return found ?: findPage(project, page) ?: box
     }
 
     /** Several pictures in a grid on one A4 page, none of them stretched. */

@@ -198,8 +198,8 @@
     <string name="mode_photo">صورة قديمة</string>
     <string name="mode_collage">ملصق صور</string>
     <string name="hint_camera">ضع الصفحة على سطح داكن</string>
-    <string name="hint_id_front">صوّر الوجه الأمامي</string>
-    <string name="hint_id_back">اقلبها وصوّر الوجه الخلفي</string>
+    <string name="hint_id_front">ضع الوجه الأمامي داخل الإطار</string>
+    <string name="hint_id_back">اقلبها وضع الوجه الخلفي داخل الإطار</string>
     <string name="hint_book">ضع الصفحتين المفتوحتين داخل الإطار</string>
     <string name="card_bank">بطاقة مصرفية أو هوية وطنية</string>
     <string name="card_license">رخصة قيادة</string>
@@ -634,4 +634,14 @@
     <string name="card_size">حجم البطاقة: %1$s</string>
     <string name="mode_locked">أكمل هذه الصفحات أو تجاهلها لتغيير الوضع.</string>
     <string name="hint_collage">التقط كل صورة ثم اضغط تم</string>
+    <string name="id_demo_title">بطاقة الهوية على صفحة A4</string>
+    <string name="id_demo_two_sides">يوضع الوجهان بالحجم الحقيقي على صفحة واحدة.</string>
+    <string name="id_demo_one_side">توضع الصفحة بالحجم الحقيقي على صفحة A4.</string>
+    <string name="card_ratio">%1$s × %2$s مم · النسبة %3$s : 1</string>
+    <string name="side_front">الأمام</string>
+    <string name="side_back">الخلف</string>
+    <string name="start_camera">فتح الكاميرا</string>
+    <string name="card_vertical">بطاقة عمودية</string>
+    <string name="hint_card_sides">اضغط على أحد الوجهين لتصفيته أو قصه، ثم اضغط تم</string>
+    <string name="card_ready">صفحة A4 جاهزة. اضغط حفظ.</string>
 </resources>

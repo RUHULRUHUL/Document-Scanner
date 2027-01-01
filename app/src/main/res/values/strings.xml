@@ -200,8 +200,8 @@
     <string name="mode_photo">Old photo</string>
     <string name="mode_collage">Collage</string>
     <string name="hint_camera">Place the page on a darker surface</string>
-    <string name="hint_id_front">Photograph the front</string>
-    <string name="hint_id_back">Now turn it over and photograph the back</string>
+    <string name="hint_id_front">Fit the front inside the box</string>
+    <string name="hint_id_back">Turn it over and fit the back inside the box</string>
     <string name="hint_book">Fit both open pages in the frame</string>
     <string name="card_bank">Bank or national ID card</string>
     <string name="card_license">Driving license</string>
@@ -636,4 +636,14 @@
     <string name="card_size">Card size: %1$s</string>
     <string name="mode_locked">Finish or discard these pages to change the mode.</string>
     <string name="hint_collage">Take each picture, then tap Done</string>
+    <string name="id_demo_title">ID card on an A4 page</string>
+    <string name="id_demo_two_sides">Front and back are placed at real size on one page.</string>
+    <string name="id_demo_one_side">The page is placed at real size on one A4 page.</string>
+    <string name="card_ratio">%1$s × %2$s mm · ratio %3$s : 1</string>
+    <string name="side_front">Front</string>
+    <string name="side_back">Back</string>
+    <string name="start_camera">Open camera</string>
+    <string name="card_vertical">Vertical card</string>
+    <string name="hint_card_sides">Tap a side to filter or crop it, then press Done</string>
+    <string name="card_ready">A4 page is ready. Press Save.</string>
 </resources>

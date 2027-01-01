@@ -51,8 +51,13 @@ class SmartScanTest {
 
     @Test fun identityCardGoesOnOneSheetAtItsRealSize() {
         val project = SmartScan.build(
-            context, SmartMode.ID_CARD, listOf(photo("front", 1600, 1200), photo("back", 1200, 1600)), CardSize.BANK_CARD
+            context, SmartMode.ID_CARD, listOf(photo("front", 1600, 1200), photo("back", 1600, 1200)), CardSize.BANK_CARD
         )
+        // The sides stay apart until they have been edited.
+        assertEquals(2, project.pages.size)
+        assertEquals(CardSize.BANK_CARD, SmartScan.pendingCard(project))
+        SmartScan.joinCard(project)
+        assertEquals(null, SmartScan.pendingCard(project))
         val page = project.pages.single()
         val sheet = renderPage(project.original(page), page, 2339)
         assertEquals(1654 to 2339, sheet.width to sheet.height)
