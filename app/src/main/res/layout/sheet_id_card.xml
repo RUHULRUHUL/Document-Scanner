@@ -39,12 +39,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/vertical"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_target"
-            android:text="@string/card_vertical" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/start"
             style="@style/Widget.App.Button"

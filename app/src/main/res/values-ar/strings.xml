@@ -641,6 +641,7 @@
     <string name="side_front">الأمام</string>
     <string name="side_back">الخلف</string>
     <string name="start_camera">فتح الكاميرا</string>
+    <string name="card_horizontal">بطاقة أفقية</string>
     <string name="card_vertical">بطاقة عمودية</string>
     <string name="hint_card_sides">اضغط على أحد الوجهين لتصفيته أو قصه، ثم اضغط تم</string>
     <string name="card_ready">صفحة A4 جاهزة. اضغط حفظ.</string>

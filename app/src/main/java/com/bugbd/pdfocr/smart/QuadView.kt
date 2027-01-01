@@ -1,5 +1,6 @@
 package com.bugbd.pdfocr.smart
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -23,6 +24,8 @@ class QuadView @JvmOverloads constructor(context: Context, attributes: Attribute
     }
 
     private var cardRatio: Float? = null
+    private var target: Float? = null
+    private var turning: ValueAnimator? = null
     private var label = ""
     private val density = resources.displayMetrics.density
     private val shade = Paint().apply { color = 0x99000000.toInt() }
@@ -41,8 +44,22 @@ class QuadView @JvmOverloads constructor(context: Context, attributes: Attribute
 
     /** Shows the box for a card of this width over height, named by [label]; null takes it away. */
     fun guide(ratio: Float?, label: String = "") {
-        cardRatio = ratio
         this.label = label
+        if (ratio != target) {
+            target = ratio
+            turning?.cancel()
+            val from = cardRatio
+            // The box eases from one shape to the other, so it is clear what changed.
+            turning = if (from == null || ratio == null) null else ValueAnimator.ofFloat(from, ratio).apply {
+                duration = TURN_MILLIS
+                addUpdateListener {
+                    cardRatio = it.animatedValue as Float
+                    invalidate()
+                }
+                start()
+            }
+            if (turning == null) cardRatio = ratio
+        }
         invalidate()
     }
 
@@ -83,5 +100,9 @@ class QuadView @JvmOverloads constructor(context: Context, attributes: Attribute
             }
         }
         canvas.drawText(label, box.centerX(), box.top - 12 * density, words)
+    }
+
+    private companion object {
+        const val TURN_MILLIS = 220L
     }
 }

@@ -643,6 +643,7 @@
     <string name="side_front">Front</string>
     <string name="side_back">Back</string>
     <string name="start_camera">Open camera</string>
+    <string name="card_horizontal">Horizontal card</string>
     <string name="card_vertical">Vertical card</string>
     <string name="hint_card_sides">Tap a side to filter or crop it, then press Done</string>
     <string name="card_ready">A4 page is ready. Press Save.</string>

@@ -91,7 +91,7 @@ class SmartTest {
     @Test
     fun cardBoxKeepsTheShapeOfTheCard() {
         // A bank card and a very tall shape, in an upright 3:4 picture.
-        for (card in listOf(85.6f / 54f, 0.3f)) {
+        for (card in listOf(85.6f / 54f, 54f / 85.6f, 0.3f)) {
             val c = Detect.guide(card, 0.75f)
             val width = (c[2] - c[0]) * 0.75f
             val height = c[5] - c[1]

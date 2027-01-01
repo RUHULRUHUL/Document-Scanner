@@ -641,6 +641,7 @@
     <string name="side_front">সামনে</string>
     <string name="side_back">পেছনে</string>
     <string name="start_camera">ক্যামেরা খুলুন</string>
+    <string name="card_horizontal">আড়াআড়ি কার্ড</string>
     <string name="card_vertical">লম্বালম্বি কার্ড</string>
     <string name="hint_card_sides">ফিল্টার বা ক্রপ করতে যেকোনো দিকে চাপ দিন, তারপর হয়েছে চাপুন</string>
     <string name="card_ready">A4 পাতা তৈরি। সেভ চাপুন।</string>

@@ -110,6 +110,14 @@ class CameraActivity : BaseActivity() {
         addModes()
         showMode()
         binding.cardSize.setOnClickListener { chooseCard() }
+        binding.orientation.addOnButtonCheckedListener { _, id, checked ->
+            val tall = id == R.id.cardVertical
+            if (!checked || tall == vertical) return@addOnButtonCheckedListener
+            vertical = tall
+            // A page being held for the other shape must settle again before it is taken.
+            automatic.next()
+            showProgress()
+        }
         if (mode == SmartMode.ID_CARD && savedInstanceState == null) binding.root.post { chooseCard() }
         binding.gallery.setOnClickListener {
             gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -199,6 +207,9 @@ class CameraActivity : BaseActivity() {
         for (i in 0 until binding.modes.childCount) binding.modes.getChildAt(i).isSelected = i == mode.ordinal
         binding.cardSize.isVisible = mode == SmartMode.ID_CARD
         binding.cardSize.text = getString(R.string.card_size, getString(card.label))
+        // A passport page is always wider than it is tall.
+        binding.orientation.isVisible = mode == SmartMode.ID_CARD && card.sides == 2
+        binding.orientation.check(if (vertical) R.id.cardVertical else R.id.cardHorizontal)
         binding.modeScroll.post {
             val item = binding.modes.getChildAt(mode.ordinal)
             binding.modeScroll.smoothScrollTo(item.left - (binding.modeScroll.width - item.width) / 2, 0)
@@ -214,10 +225,7 @@ class CameraActivity : BaseActivity() {
         fun choose(choice: CardSize) {
             card = choice
             views.page.card = choice
-            // A passport page is always wider than it is tall.
-            views.vertical.isVisible = choice.sides == 2
             if (choice.sides == 1) vertical = false
-            views.vertical.isChecked = vertical
             views.page.vertical = vertical
             views.note.setText(if (choice.sides == 2) R.string.id_demo_two_sides else R.string.id_demo_one_side)
             showMode()
@@ -238,11 +246,6 @@ class CameraActivity : BaseActivity() {
             row.setOnClickListener { choose(entry) }
         }
         choose(card)
-        views.vertical.setOnCheckedChangeListener { _, on ->
-            vertical = on
-            views.page.vertical = on
-            showProgress()
-        }
         views.start.setOnClickListener { sheet.dismiss() }
         sheet.setContentView(views.root)
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
@@ -261,6 +264,8 @@ class CameraActivity : BaseActivity() {
     private fun showProgress() {
         val idCard = mode == SmartMode.ID_CARD
         val waiting = automatic.waiting && shots.isNotEmpty()
+        // Both sides of one card are the same way up, so the choice holds once the first is taken.
+        for (i in 0 until binding.orientation.childCount) binding.orientation.getChildAt(i).isEnabled = shots.isEmpty()
         binding.outline.guide(
             if (!idCard) null else if (vertical) 1 / card.ratio else card.ratio,
             if (idCard) getString(if (shots.isEmpty()) R.string.side_front else R.string.side_back) else ""
