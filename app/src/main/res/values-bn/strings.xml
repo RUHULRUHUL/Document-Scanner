@@ -198,6 +198,7 @@
     <string name="mode_photo">পুরনো ছবি</string>
     <string name="mode_collage">কোলাজ</string>
     <string name="hint_camera">পাতাটি গাঢ় রঙের ওপর রাখুন</string>
+    <string name="hint_document">ডকুমেন্ট স্ক্যান করতে বোতামে চাপ দিন</string>
     <string name="hint_id_front">সামনের দিক বক্সের ভেতরে রাখুন</string>
     <string name="hint_id_back">উল্টে পেছনের দিক বক্সের ভেতরে রাখুন</string>
     <string name="hint_book">খোলা দুই পাতা ফ্রেমে রাখুন</string>

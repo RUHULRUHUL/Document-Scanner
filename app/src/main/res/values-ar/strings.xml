@@ -198,6 +198,7 @@
     <string name="mode_photo">صورة قديمة</string>
     <string name="mode_collage">ملصق صور</string>
     <string name="hint_camera">ضع الصفحة على سطح داكن</string>
+    <string name="hint_document">اضغط على الزر لمسح المستند ضوئيًا</string>
     <string name="hint_id_front">ضع الوجه الأمامي داخل الإطار</string>
     <string name="hint_id_back">اقلبها وضع الوجه الخلفي داخل الإطار</string>
     <string name="hint_book">ضع الصفحتين المفتوحتين داخل الإطار</string>

@@ -200,6 +200,7 @@
     <string name="mode_photo">Old photo</string>
     <string name="mode_collage">Collage</string>
     <string name="hint_camera">Place the page on a darker surface</string>
+    <string name="hint_document">Tap the button to scan your document</string>
     <string name="hint_id_front">Fit the front inside the box</string>
     <string name="hint_id_back">Turn it over and fit the back inside the box</string>
     <string name="hint_book">Fit both open pages in the frame</string>

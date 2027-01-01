@@ -44,6 +44,8 @@ import com.google.android.material.radiobutton.MaterialRadioButton
 import android.widget.RadioGroup
 import java.text.NumberFormat
 import com.bugbd.pdfocr.editor.MAX_PAGES_PER_SCAN
+import com.bugbd.pdfocr.editor.launchPageScanner
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.bugbd.pdfocr.helper.Utils
 import com.bugbd.pdfocr.local_bd.PreferenceManager
 import com.bugbd.pdfocr.ui.BaseActivity
@@ -66,6 +68,13 @@ class CameraActivity : BaseActivity() {
     private var card = CardSize.BANK_CARD
     private var vertical = false
     private var cardSheet: BottomSheetDialog? = null
+    /** True from asking for the Play services scanner until it closes. */
+    private var scanning = false
+    /** Set once the Play services scanner proves unable to run here, so Document uses this camera. */
+    private var ownDocument = false
+
+    /** True while a Document is scanned by the Play services scanner rather than by this camera. */
+    private val handedOver get() = mode == SmartMode.CAMERA && !ownDocument
 
     /** How many pictures the chosen mode takes. */
     private val limit
@@ -83,6 +92,17 @@ class CameraActivity : BaseActivity() {
             automatic.captured()
             showProgress()
         } else deliver()
+    }
+
+    private val scanner = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        scanning = false
+        val pages = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages.orEmpty()
+        // Closing the scanner leaves the camera on the mode it was on.
+        if (result.resultCode != RESULT_OK || pages.isEmpty()) return@registerForActivityResult openCamera(ask = true)
+        shots.clear()
+        shots.addAll(pages.map { it.imageUri.toString() })
+        mode = SmartMode.CAMERA
+        deliver(scanned = true)
     }
 
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -107,6 +127,7 @@ class CameraActivity : BaseActivity() {
         mode = SmartMode.entries[savedInstanceState?.getInt(EXTRA_MODE) ?: intent.getIntExtra(EXTRA_MODE, 0)]
         card = CardSize.entries[savedInstanceState?.getInt(EXTRA_CARD) ?: 0]
         vertical = savedInstanceState?.getBoolean(EXTRA_VERTICAL) ?: false
+        ownDocument = savedInstanceState?.getBoolean(KEY_OWN_DOCUMENT) ?: false
         addModes()
         showMode()
         binding.cardSize.setOnClickListener { chooseCard() }
@@ -146,9 +167,16 @@ class CameraActivity : BaseActivity() {
         if (shots.isNotEmpty()) automatic.captured()
         showProgress()
 
+        val fresh = savedInstanceState == null
+        // A Document goes straight to its scanner; closing that shows this camera and its other modes.
+        if (fresh && handedOver) openScanner { openCamera(ask = true) } else openCamera(fresh)
+    }
+
+    /** Starts this camera, first asking to use it when [ask] is set. */
+    private fun openCamera(ask: Boolean) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             start()
-        } else if (savedInstanceState == null) {
+        } else if (ask) {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.camera_reason_title)
                 .setMessage(R.string.camera_reason)
@@ -165,6 +193,7 @@ class CameraActivity : BaseActivity() {
         outState.putInt(EXTRA_MODE, mode.ordinal)
         outState.putInt(EXTRA_CARD, card.ordinal)
         outState.putBoolean(EXTRA_VERTICAL, vertical)
+        outState.putBoolean(KEY_OWN_DOCUMENT, ownDocument)
     }
 
     /** The strip of modes under the picture; swiping the picture moves along it too. */
@@ -191,10 +220,29 @@ class CameraActivity : BaseActivity() {
     }
 
     private fun select(next: SmartMode) {
-        if (next == mode) return
+        // Tapping Document while it is selected opens its scanner.
+        if (next == mode) return if (handedOver && shots.isEmpty()) openScanner() else Unit
         // Pictures taken for one kind of scan do not fit another.
         if (shots.isNotEmpty()) return Utils.showToast(this, getString(R.string.mode_locked))
-        if (taking) return
+        if (taking || scanning) return
+        // The mode left stays selected behind the scanner, so closing it returns there.
+        if (next == SmartMode.CAMERA && !ownDocument) openScanner() else show(next)
+    }
+
+    /** [instead] runs when there is no scanner to open, after this camera has taken over. */
+    private fun openScanner(instead: () -> Unit = {}) {
+        if (scanning || taking) return
+        scanning = true
+        // The scanner's screen leaves this one half alive, still holding the camera it needs.
+        launchPageScanner(scanner, MAX_PAGES_PER_SCAN, beforeOpen = ::releaseCamera) {
+            scanning = false
+            ownDocument = true
+            show(SmartMode.CAMERA)
+            instead()
+        }
+    }
+
+    private fun show(next: SmartMode) {
         mode = next
         automatic.next()
         showMode()
@@ -204,6 +252,8 @@ class CameraActivity : BaseActivity() {
 
     private fun showMode() {
         binding.title.setText(mode.label)
+        // The scanner has its own automatic capture.
+        binding.auto.isVisible = !handedOver
         for (i in 0 until binding.modes.childCount) binding.modes.getChildAt(i).isSelected = i == mode.ordinal
         binding.cardSize.isVisible = mode == SmartMode.ID_CARD
         binding.cardSize.text = getString(R.string.card_size, getString(card.label))
@@ -283,7 +333,7 @@ class CameraActivity : BaseActivity() {
                 waiting -> getString(R.string.place_next_page)
                 idCard && shots.size == 1 -> getString(R.string.hint_id_back)
                 shots.isNotEmpty() -> getString(R.string.ready_for_page, shots.size + 1)
-                else -> getString(mode.hint)
+                else -> getString(if (handedOver) R.string.hint_document else mode.hint)
             }
         )
         binding.done.isVisible = shots.isNotEmpty() && limit > 1
@@ -293,6 +343,11 @@ class CameraActivity : BaseActivity() {
     /** Only changes the text when it differs, so a screen reader does not repeat it on every frame. */
     private fun say(text: String) {
         if (binding.hint.text.toString() != text) binding.hint.text = text
+    }
+
+    private fun releaseCamera() {
+        val provider = ProcessCameraProvider.getInstance(this)
+        if (provider.isDone) provider.get().unbindAll()
     }
 
     private fun start() {
@@ -346,7 +401,7 @@ class CameraActivity : BaseActivity() {
     private fun onFrame(found: List<Float>?, ratio: Float) {
         if (isFinishing || isDestroyed) return
         binding.outline.show(found, ratio)
-        if (!auto || taking || cardSheet?.isShowing == true) return
+        if (!auto || handedOver || taking || scanning || cardSheet?.isShowing == true) return
         val wasHolding = automatic.holding
         if (automatic.frame(found)) take()
         when {
@@ -356,7 +411,8 @@ class CameraActivity : BaseActivity() {
     }
 
     private fun take() {
-        if (taking || !::capture.isInitialized || shots.size >= limit) return
+        if (handedOver && shots.isEmpty()) return openScanner(::take)
+        if (taking || scanning || !::capture.isInitialized || shots.size >= limit) return
         taking = true
         binding.shutter.isEnabled = false
         val file = File(File(cacheDir, FOLDER).apply { mkdirs() }, "shot-${System.currentTimeMillis()}.jpg")
@@ -398,12 +454,12 @@ class CameraActivity : BaseActivity() {
             .show()
     }
 
-    private fun deliver() {
+    private fun deliver(scanned: Boolean = false) {
         setResult(
             RESULT_OK,
             Intent().putStringArrayListExtra(EXTRA_SHOTS, shots)
                 .putExtra(EXTRA_MODE, mode.ordinal).putExtra(EXTRA_CARD, card.ordinal)
-                .putExtra(EXTRA_VERTICAL, vertical)
+                .putExtra(EXTRA_VERTICAL, vertical).putExtra(EXTRA_SCANNED, scanned)
         )
         finish()
     }
@@ -414,8 +470,10 @@ class CameraActivity : BaseActivity() {
         const val EXTRA_MODE = "mode"
         const val EXTRA_CARD = "card"
         const val EXTRA_VERTICAL = "vertical"
+        const val EXTRA_SCANNED = "scanned"
         private const val COLLAGE_LIMIT = 9
         private const val KEY_SHOTS = "shots"
+        private const val KEY_OWN_DOCUMENT = "ownDocument"
         private const val KEY_AUTO = AppSettings.AUTO_CAPTURE
         private const val NOTICE_MILLIS = 2000L
 

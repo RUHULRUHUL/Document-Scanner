@@ -20,6 +20,7 @@ import com.bugbd.pdfocr.R
 import com.bugbd.pdfocr.editor.EditorActivity
 import com.bugbd.pdfocr.editor.Project
 import com.bugbd.pdfocr.editor.launchPageScanner
+import android.content.Context
 import com.bugbd.pdfocr.helper.Constants
 import com.bugbd.pdfocr.helper.DocumentStore
 import com.bugbd.pdfocr.helper.Utils
@@ -53,6 +54,8 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
         val data = it.data ?: return@registerForActivityResult
         val shots = data.getStringArrayListExtra(CameraActivity.EXTRA_SHOTS)
         if (it.resultCode != Activity.RESULT_OK || shots.isNullOrEmpty()) return@registerForActivityResult
+        // Choosing Document on the camera screen scans with the Play services scanner instead.
+        if (data.getBooleanExtra(CameraActivity.EXTRA_SCANNED, false)) return@registerForActivityResult buildScanned(shots.map(Uri::parse))
         // The mode can be changed on the camera screen, so it comes back with the pictures.
         buildSmart(
             shots.map(Uri::parse),
@@ -74,16 +77,35 @@ class ScanActions(private val activity: ComponentActivity, private val onBusy: (
         }
     }
 
+    /** The scanner has already cropped and cleaned its pages, so only a look chosen in Settings is added. */
+    private fun buildScanned(images: List<Uri>) = buildDraft { context ->
+        val filter = AppSettings(context).scanFilter
+        val project = Project.newDraft(context)
+        try {
+            val pages = images.map { project.copyScan(context, it) }
+            project.pages.addAll(if (filter == null) pages else pages.map { it.copy(filter = filter) })
+            project.persist()
+            project
+        } catch (e: Throwable) {
+            project.delete()
+            throw e
+        }
+    }
+
     private fun buildSmart(
         images: List<Uri>, mode: SmartMode, card: CardSize = CardSize.BANK_CARD, vertical: Boolean = false
-    ) {
+    ) = buildDraft { context ->
+        val settings = AppSettings(context)
+        SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter, vertical)
+    }
+
+    private fun buildDraft(build: (Context) -> Project) {
         val context = activity.applicationContext
         activity.lifecycleScope.launch {
             onBusy(true)
             val project = withContext(Dispatchers.IO) {
                 try {
-                    val settings = AppSettings(context)
-                    SmartScan.build(context, mode, images, card, settings.autoCrop, settings.scanFilter, vertical)
+                    build(context)
                 } catch (e: Exception) {
                     null
                 } catch (e: OutOfMemoryError) {
